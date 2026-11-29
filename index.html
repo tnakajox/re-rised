@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050505">
+<title>RE. RISE — それでも日は昇る | NAKAJOX EXPERIMENT 009</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050505;
+    color: #F2F2EE;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* ==================================================
+     1. 左上：さりげないヘアライン・トリガー（タイトル＆やさしい解説）
+     ================================================== */
+  #caption-trigger {
+    position: fixed;
+    top: 24px;
+    left: 28px;
+    z-index: 20;
+    background: none;
+    border: none;
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(242, 242, 238, 0.42);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    transition: color 0.35s ease;
+  }
+
+  #caption-trigger:hover,
+  #caption-trigger[aria-expanded="true"] {
+    color: rgba(242, 242, 238, 0.92);
+  }
+
+  .trigger-hairline {
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: rgba(242, 242, 238, 0.36);
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease;
+  }
+
+  #caption-trigger:hover .trigger-hairline,
+  #caption-trigger[aria-expanded="true"] .trigger-hairline {
+    width: 44px;
+    background: rgba(242, 242, 238, 0.92);
+  }
+
+  /* 小学生にもわかるやさしい解説ドロワー */
+  #caption-drawer {
+    position: fixed;
+    top: 62px;
+    left: 28px;
+    z-index: 19;
+    width: min(380px, calc(100vw - 56px));
+    padding: 20px 22px 20px;
+    border-left: 1px solid rgba(242, 242, 238, 0.3);
+    border-top: 1px solid rgba(242, 242, 238, 0.14);
+    background: rgba(5, 5, 5, 0.84);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  #caption-drawer.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .cap-eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.22em;
+    color: rgba(242, 242, 238, 0.46);
+  }
+
+  .cap-title {
+    margin-top: 6px;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: #F2F2EE;
+  }
+
+  .cap-ja-title {
+    margin-top: 2px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 242, 238, 0.72);
+  }
+
+  .cap-body {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(242, 242, 238, 0.12);
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 2.0;
+    letter-spacing: 0.04em;
+    color: rgba(242, 242, 238, 0.86);
+  }
+
+  .cap-touch-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-left: 1px solid rgba(242, 242, 238, 0.26);
+    background: rgba(242, 242, 238, 0.03);
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    line-height: 1.85;
+    color: rgba(242, 242, 238, 0.72);
+  }
+
+  .cap-meta {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(242, 242, 238, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 242, 238, 0.45);
+  }
+
+  .cap-loc-btn {
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(242, 242, 238, 0.28);
+    color: rgba(242, 242, 238, 0.68);
+    font: inherit;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    padding-bottom: 2px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .cap-loc-btn:hover {
+    color: #F2F2EE;
+    border-color: #F2F2EE;
+  }
+
+  /* ==================================================
+     2. 左下：わび・さびの余白に寄り添うステートメント見出し（トリガー）
+     ================================================== */
+  #archive-trigger {
+    position: fixed;
+    bottom: 24px;
+    left: 28px;
+    z-index: 20;
+    background: none;
+    border: none;
+    padding: 8px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(242, 242, 238, 0.34);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.22em;
+    cursor: pointer;
+    transition: color 0.35s ease;
+  }
+
+  #archive-trigger:hover,
+  #archive-trigger[aria-expanded="true"] {
+    color: rgba(242, 242, 238, 0.88);
+  }
+
+  .archive-line {
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: rgba(242, 242, 238, 0.28);
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease;
+  }
+
+  #archive-trigger:hover .archive-line,
+  #archive-trigger[aria-expanded="true"] .archive-line {
+    width: 40px;
+    background: rgba(242, 242, 238, 0.88);
+  }
+
+  /* 深く入り込むためのステートメント＆古典学術パネル */
+  #archive-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    max-height: 78vh;
+    overflow-y: auto;
+    background: rgba(5, 5, 5, 0.94);
+    border-top: 1px solid rgba(242, 242, 238, 0.22);
+    backdrop-filter: blur(14px);
+    padding: 36px 6vw 48px;
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  #archive-sheet.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet-inner {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(242, 242, 238, 0.16);
+    gap: 16px;
+  }
+
+  .sheet-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    color: rgba(242, 242, 238, 0.48);
+  }
+
+  .sheet-heading {
+    margin-top: 6px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    color: #F2F2EE;
+  }
+
+  .sheet-close {
+    background: none;
+    border: 1px solid rgba(242, 242, 238, 0.24);
+    color: rgba(242, 242, 238, 0.72);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: border-color 0.25s, color 0.25s;
+  }
+
+  .sheet-close:hover {
+    border-color: #F2F2EE;
+    color: #F2F2EE;
+  }
+
+  .statement-block {
+    margin-top: 28px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(242, 242, 238, 0.12);
+  }
+
+  .statement-lead {
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 400;
+    font-size: clamp(15px, 2vw, 19px);
+    line-height: 1.95;
+    letter-spacing: 0.08em;
+    color: #F2F2EE;
+    margin-bottom: 14px;
+  }
+
+  .statement-text {
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    line-height: 2.15;
+    letter-spacing: 0.05em;
+    color: rgba(242, 242, 238, 0.74);
+    max-width: 780px;
+  }
+
+  .theory-grid {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .theory-item {
+    border-top: 1px solid rgba(242, 242, 238, 0.18);
+    padding-top: 14px;
+  }
+
+  .theory-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+    color: rgba(242, 242, 238, 0.44);
+  }
+
+  .theory-title {
+    margin-top: 6px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 500;
+    font-size: 13.5px;
+    letter-spacing: 0.08em;
+    color: #F2F2EE;
+  }
+
+  .theory-desc {
+    margin-top: 10px;
+    font-family: "Noto Sans JP", sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    line-height: 2.0;
+    letter-spacing: 0.04em;
+    color: rgba(242, 242, 238, 0.68);
+  }
+
+  .sheet-footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(242, 242, 238, 0.1);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    color: rgba(242, 242, 238, 0.4);
+  }
+
+  .sheet-footer a {
+    color: rgba(242, 242, 238, 0.56);
+    text-decoration: none;
+  }
+
+  .sheet-footer a:hover {
+    color: #F2F2EE;
+  }
+
+  /* 設営用ステータス（Iキーで切替） */
+  #hud {
+    position: fixed;
+    top: 24px;
+    right: 28px;
+    z-index: 18;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.55s ease;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: rgba(242, 242, 238, 0.45);
+    text-align: right;
+  }
+
+  body.show-hud #hud {
+    opacity: 1;
+  }
+
+  .hud-controls {
+    pointer-events: auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .hud-btn {
+    background: rgba(5, 5, 5, 0.8);
+    border: 1px solid rgba(242, 242, 238, 0.2);
+    color: rgba(242, 242, 238, 0.62);
+    font: inherit;
+    font-size: 8.5px;
+    letter-spacing: 0.15em;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+
+  .hud-btn:hover {
+    border-color: rgba(242, 242, 238, 0.65);
+    color: #F2F2EE;
+  }
+
+  @media (max-width: 780px) {
+    .theory-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    #archive-sheet {
+      padding: 28px 22px 40px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+
+<!-- 左上：さりげない細いラインのボタン -->
+<button type="button" id="caption-trigger" aria-expanded="false" aria-controls="caption-drawer">
+  <span class="trigger-hairline"></span>
+  <span>009 / RE. RISE</span>
+</button>
+
+<!-- 小学生にもわかる身近な例えとタッチ解説パネル -->
+<aside id="caption-drawer" aria-hidden="true">
+  <div class="cap-eyebrow">NAKAJOX EXPERIMENT 009</div>
+  <div class="cap-title">RE. RISE</div>
+  <div class="cap-ja-title">それでも日は昇る</div>
+  <p class="cap-body">
+    地球と月は、<strong>目とコンタクトレンズ</strong>くらいのちかさ。<br>
+    でも、となりの星は、<strong>日本から地球を何億周もするくらい</strong>ずっと遠くにあって、宇宙人も来られないほど離れています。<br>
+    この広い宇宙のなかで、わたしたちはとっても小さい。<br>
+    <br>
+    <strong>だけど、ひとりじゃない。</strong>
+  </p>
+  <div class="cap-touch-box">
+    ・<strong>画面にさわると</strong>：光の波がひろがり、そこに小さな光のつぶが残ります。まえにいた誰かの光のつぶに波がぶつかると、いっしょにキラッと光ります。<br>
+    ・<strong>太陽にさわると</strong>：いまの太陽までのきょりと、つぎの日の出までの時間が見られます。やがて光は消えるけれど、明日もかならず日は昇ります。
+  </div>
+  <div class="cap-meta">
+    <span id="cap-coords">35.4437° N, 139.6380° E</span>
+    <button type="button" class="cap-loc-btn" id="btn-relocate">いまの場所にあわせる</button>
+  </div>
+</aside>
+
+<!-- 左下：わび・さびの余白に寄り添うステートメント見出し -->
+<button type="button" id="archive-trigger" aria-expanded="false" aria-controls="archive-sheet">
+  <span class="archive-line"></span>
+  <span>STATEMENT</span>
+</button>
+
+<!-- 深く入り込むためのステートメント＆古典学術パネル -->
+<section id="archive-sheet" aria-hidden="true">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker">NAKAJOX EXPERIMENT 009 — ARCHIVE NOTE</div>
+        <h2 class="sheet-heading">RE. RISE — それでも日は昇る / THE HORIZON OF SOLITUDE</h2>
+      </div>
+      <button type="button" class="sheet-close" id="btn-close-sheet">CLOSE ×</button>
+    </div>
+
+    <div class="statement-block">
+      <p class="statement-lead">
+        誰かの信号は消える。それでも、世界は動き続ける。
+      </p>
+      <p class="statement-text">
+        宇宙はあまりにも広く、光の速さでさえ隣の恒星に届くまで4年以上の歳月を要します。宇宙の物差しで見れば、この惑星は誰ひとり訪れることのできない孤島です。一方で、私たちが暮らすこの地上の世界では、誰かが残した微かな痕跡に、まだ会ったことのない別の誰かが触れ、一瞬だけ光が共鳴します。<br>
+        人が放った信号も、残された光の粒も、永遠に留まることはなく、やがて闇へと溶けて消えていきます。しかし、人間の存在や感情の消長とは一切無関係に、地球は自転を続け、現実の空では今日もまた太陽が昇り続けています。
+      </p>
+    </div>
+
+    <div class="theory-grid">
+      <article class="theory-item">
+        <div class="theory-num">01 / ASTRONOMY &amp; TEMPORALITY</div>
+        <h3 class="theory-title">位置天文学と「現在」の連続性</h3>
+        <p class="theory-desc">
+          画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側を移動し、夜明けとともに再び水平線を越えて昇る、人間とは無関係な宇宙の時間を示しています。
+        </p>
+      </article>
+
+      <article class="theory-item">
+        <div class="theory-num">02 / COSMOLOGY &amp; LIGHT SPEED</div>
+        <h3 class="theory-title">光速不変の原理とスケールの断絶</h3>
+        <p class="theory-desc">
+          秒速約30万キロメートルという宇宙の絶対的な速度制限のもとでは、地球の反対側（約2万キロ先）へはわずか0.067秒で届く光も、最も近い隣の恒星プロキシマ・ケンタウリまでは約4.24年を要します。水平線に刻まれた対数目盛りは、地球規模の近さと恒星間の絶望的な孤独の落差を表しています。
+        </p>
+      </article>
+
+      <article class="theory-item">
+        <div class="theory-num">03 / RELATIONAL AESTHETICS</div>
+        <h3 class="theory-title">無常の痕跡と非同期の共鳴</h3>
+        <p class="theory-desc">
+          鑑賞者が触れた場所には白い光点が記憶として留まり、時間とともにゆっくりと暗くなって消えていきます。別の時間に訪れた誰かの波紋がその光点に重なった瞬間、過去の痕跡が再び呼び覚まされて共鳴します。名前も記録も残らない、一期一会の交差を視覚化した構造です。
+        </p>
+      </article>
+    </div>
+
+    <div class="sheet-footer">
+      <span>NAKAJOX EXPERIMENT 009 — REAL-TIME SOLAR &amp; RESONANCE OBSERVATION</span>
+      <a href="https://electriclady.xyz" target="_blank" rel="noopener">© electriclady.xyz ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- 設営用ステータス（Iキーで切替） -->
+<div id="hud" aria-hidden="true">
+  <div id="hud-status">SOLAR EL --° | TRACES 0</div>
+  <div class="hud-controls">
+    <button type="button" class="hud-btn" id="btn-scale">SCALE: OFF</button>
+    <button type="button" class="hud-btn" id="btn-clear">CLEAR</button>
+    <button type="button" class="hud-btn" id="btn-fs">FULLSCREEN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+  const C_M_S = 299792458; // 真空中の光速 (m/s)
+  const AU_KM = 149597870.7; // 1天文単位 (km)
+  const ANTIPODE_DIST_M = 20015086; // 地球反対側までの地表大圏距離 (m) -> 約66.76ms
+  const PROXIMA_DIST_M = 4.2465 * 9.4607e15; // プロキシマ・ケンタウリ (m) -> 約4.24光年
+
+  const LOG_MAX = Math.log10(1 + PROXIMA_DIST_M / 1000);
+  function distToNormOffset(distMeters) {
+    return Math.log10(1 + Math.max(0, distMeters) / 1000) / LOG_MAX;
+  }
+
+  const SCALE_MARKS = [
+    { distM: ANTIPODE_DIST_M, label: '66.7ms / 20,015km' },
+    { distM: 149597870700,    label: '8m20s / SUN' },
+    { distM: PROXIMA_DIST_M,  label: '4.24yr / 4.24LY' }
+  ];
+
+  // 観測地点（URLパラメータ優先、未指定時は起動時に現在地を自動取得）
+  const params = new URLSearchParams(window.location.search);
+  const rawLat = params.get('lat');
+  const rawLon = params.get('lon');
+  const hasCustomCoords = rawLat !== null && !Number.isNaN(Number(rawLat)) &&
+                          rawLon !== null && !Number.isNaN(Number(rawLon));
+
+  const observer = {
+    lat: hasCustomCoords ? Number(rawLat) : 35.4437,
+    lon: hasCustomCoords ? Number(rawLon) : 139.6380
+  };
+
+  let showScaleLabels = params.get('labels') === '1';
+
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ==================================================
+  // 起動時に現在地のロケーションを静かに自動取得
+  // ==================================================
+  function updateCoordLabel() {
+    const latStr = `${Math.abs(observer.lat).toFixed(4)}° ${observer.lat >= 0 ? 'N' : 'S'}`;
+    const lonStr = `${Math.abs(observer.lon).toFixed(4)}° ${observer.lon >= 0 ? 'E' : 'W'}`;
+    document.getElementById('cap-coords').textContent = `${latStr}, ${lonStr}`;
+  }
+  updateCoordLabel();
+
+  function requestCurrentLocation(btnEl) {
+    if (!navigator.geolocation) return;
+    if (btnEl) btnEl.textContent = '取得中...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        observer.lat = pos.coords.latitude;
+        observer.lon = pos.coords.longitude;
+        updateCoordLabel();
+        cachedSunrise = null;
+        if (btnEl) btnEl.textContent = '現在地にあわせました';
+      },
+      () => {
+        if (btnEl) btnEl.textContent = '基準地点を表示中';
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+    );
+  }
+
+  if (!hasCustomCoords) {
+    requestCurrentLocation(null);
+  }
+
+  // ==================================================
+  // 1. 天文学的演算 — THE SUN（太陽座標・距離・次の日の出）
+  // ==================================================
+  function computeSolarState(date, latDeg, lonDeg) {
+    const jd = date.getTime() / 86400000 + 2440587.5;
+    const n = jd - 2451545.0;
+
+    const L = ((280.460 + 0.9856474 * n) % 360 + 360) % 360;
+    const g = (((357.528 + 0.9856003 * n) % 360 + 360) % 360) * DEG;
+
+    const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * DEG;
+    const epsilon = (23.439 - 0.0000004 * n) * DEG;
+
+    const distAU = 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
+    const distKm = distAU * AU_KM;
+    const lightTimeSec = (distKm * 1000) / C_M_S;
+
+    const sinDec = Math.sin(epsilon) * Math.sin(lambda);
+    const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+    const ra = Math.atan2(Math.cos(epsilon) * Math.sin(lambda), Math.cos(lambda));
+
+    const gmst = ((18.697374558 + 24.06570982441908 * n) % 24 + 24) % 24;
+    const lmst = ((gmst * 15 + lonDeg) % 360 + 360) % 360;
+    let ha = lmst * DEG - ra;
+    while (ha > Math.PI) ha -= 2 * Math.PI;
+    while (ha < -Math.PI) ha += 2 * Math.PI;
+
+    const lat = latDeg * DEG;
+    const sinEl = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha);
+    const geomElDeg = Math.asin(Math.max(-1, Math.min(1, sinEl))) * RAD;
+
+    const y = -Math.sin(ha);
+    const x = Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(ha);
+    const azDeg = (Math.atan2(y, x) * RAD + 360) % 360;
+
+    let refractionDeg = 0;
+    if (geomElDeg > -2.0 && geomElDeg < 85.0) {
+      const h = Math.max(-0.5, geomElDeg);
+      refractionDeg = (1.02 / Math.tan((h + 10.3 / (h + 5.11)) * DEG)) / 60.0;
+    }
+    const apparentElDeg = geomElDeg + refractionDeg;
+
+    return {
+      geometricElevation: geomElDeg,
+      apparentElevation: apparentElDeg,
+      azimuth: azDeg,
+      distanceKm: distKm,
+      lightTimeSec
+    };
+  }
+
+  let cachedSunrise = null;
+  let lastSunriseCalcMs = 0;
+
+  function getNextSunrise(nowDate, latDeg, lonDeg) {
+    const nowMs = nowDate.getTime();
+    if (cachedSunrise && cachedSunrise.getTime() > nowMs && (nowMs - lastSunriseCalcMs) < 60000) {
+      return cachedSunrise;
+    }
+    lastSunriseCalcMs = nowMs;
+
+    const stepMs = 4 * 60 * 1000;
+    let prevEl = computeSolarState(nowDate, latDeg, lonDeg).geometricElevation;
+
+    for (let dt = stepMs; dt <= 48 * 3600 * 1000; dt += stepMs) {
+      const t = new Date(nowMs + dt);
+      const el = computeSolarState(t, latDeg, lonDeg).geometricElevation;
+      if (prevEl < -0.833 && el >= -0.833) {
+        let lo = t.getTime() - stepMs;
+        let hi = t.getTime();
+        for (let i = 0; i < 12; i++) {
+          const mid = (lo + hi) * 0.5;
+          if (computeSolarState(new Date(mid), latDeg, lonDeg).geometricElevation < -0.833) lo = mid;
+          else hi = mid;
+        }
+        cachedSunrise = new Date((lo + hi) * 0.5);
+        return cachedSunrise;
+      }
+      prevEl = el;
+    }
+    cachedSunrise = null;
+    return null;
+  }
+
+  function formatCountdown(ms) {
+    if (ms <= 0) return '00:00:00';
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+  }
+
+  // ==================================================
+  // 2. 過去の光点（痕跡）と新しいタッチによる共鳴
+  // ==================================================
+  const MAX_TRACES = 100;
+  const TRACE_LIFETIME_MS = 240000;
+  const RIPPLE_LIFETIME_MS = 9500;
+  const RESONANCE_FLASH_MS = 1800;
+  const MAX_RIPPLES = 48;
+  const MIN_TOUCH_INTERVAL_MS = 280;
+
+  let nextRippleId = 1;
+  const traces = [];
+  const ripples = [];
+  let lastLocalTouchMs = 0;
+
+  // 太陽スカウターHUD状態
+  let sunHudOpen = false;
+  let sunHudOpenedAt = 0;
+  let currentSunScreen = { x: 0, y: 0, hitRadius: 32 };
+
+  // 補助的な遠隔通信（WebSocket URL指定時のみ動作）
+  let ws = null;
+  const wsUrl = params.get('ws');
+  if (wsUrl) {
+    try {
+      ws = new WebSocket(wsUrl);
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg && msg.type === 'signal' && typeof msg.normX === 'number' && typeof msg.normY === 'number') {
+            emitSignal(1 - msg.normX, msg.normY, true);
+          }
+        } catch (_) {}
+      };
+    } catch (_) {}
+  }
+
+  function createTrace(normX, normY, nowPerf) {
+    if (traces.length >= MAX_TRACES) traces.shift();
+    traces.push({
+      normX,
+      normY,
+      born: nowPerf,
+      lastResonance: -Infinity,
+      resonanceStrength: 0,
+      triggeredByRipples: new Set()
+    });
+  }
+
+  function createRipple(normX, normY, nowPerf, options = {}) {
+    if (ripples.length >= MAX_RIPPLES) ripples.shift();
+    const id = nextRippleId++;
+    const maxScaleSpan = Math.max(width, height) * 0.46;
+    const maxRadiusPx = options.isResonance ? Math.min(width, height) * 0.24 : maxScaleSpan;
+
+    ripples.push({
+      id,
+      normX,
+      normY,
+      born: nowPerf,
+      maxRadiusPx,
+      isResonance: Boolean(options.isResonance),
+      isRemote: Boolean(options.isRemote)
+    });
+    return id;
+  }
+
+  function emitSignal(normX, normY, isRemote = false) {
+    const nowPerf = performance.now();
+    const cxNorm = Math.max(0.03, Math.min(0.97, normX));
+    const cyNorm = Math.max(0.05, Math.min(0.95, normY));
+
+    createTrace(cxNorm, cyNorm, nowPerf);
+    const rippleId = createRipple(cxNorm, cyNorm, nowPerf, { isRemote });
+    const newestTrace = traces[traces.length - 1];
+    if (newestTrace) newestTrace.triggeredByRipples.add(rippleId);
+  }
+
+  // ==================================================
+  // 3. UI・インタラクション制御（左上解説 & 左下ステートメント）
+  // ==================================================
+  const captionTrigger = document.getElementById('caption-trigger');
+  const captionDrawer = document.getElementById('caption-drawer');
+  const archiveTrigger = document.getElementById('archive-trigger');
+  const archiveSheet = document.getElementById('archive-sheet');
+
+  function setDrawerOpen(open) {
+    captionDrawer.classList.toggle('open', open);
+    captionTrigger.setAttribute('aria-expanded', String(open));
+    captionDrawer.setAttribute('aria-hidden', String(!open));
+  }
+
+  function setSheetOpen(open) {
+    archiveSheet.classList.toggle('open', open);
+    archiveTrigger.setAttribute('aria-expanded', String(open));
+    archiveSheet.setAttribute('aria-hidden', String(!open));
+  }
+
+  captionTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = !captionDrawer.classList.contains('open');
+    if (next) setSheetOpen(false);
+    setDrawerOpen(next);
+  });
+
+  archiveTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const next = !archiveSheet.classList.contains('open');
+    if (next) setDrawerOpen(false);
+    setSheetOpen(next);
+  });
+
+  document.getElementById('btn-close-sheet').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setSheetOpen(false);
+  });
+
+  captionDrawer.addEventListener('pointerdown', (e) => e.stopPropagation());
+  archiveSheet.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  document.getElementById('btn-relocate').addEventListener('click', (e) => {
+    e.stopPropagation();
+    requestCurrentLocation(e.currentTarget);
+  });
+
+  function handlePointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const nowPerf = performance.now();
+
+    if (captionDrawer.classList.contains('open')) {
+      setDrawerOpen(false);
+    }
+    if (archiveSheet.classList.contains('open')) {
+      setSheetOpen(false);
+      return;
+    }
+
+    // 太陽の座標付近をタップしたか判定（スカウター風テレメトリーの開閉）
+    const distToSun = Math.hypot(e.clientX - currentSunScreen.x, e.clientY - currentSunScreen.y);
+    if (distToSun <= currentSunScreen.hitRadius) {
+      sunHudOpen = !sunHudOpen;
+      sunHudOpenedAt = nowPerf;
+      return;
+    }
+
+    // 通常の空間タッチ：光点と波紋を生成
+    if (nowPerf - lastLocalTouchMs < MIN_TOUCH_INTERVAL_MS) return;
+    lastLocalTouchMs = nowPerf;
+
+    const normX = e.clientX / Math.max(1, width);
+    const normY = e.clientY / Math.max(1, height);
+    emitSignal(normX, normY, false);
+
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: 'signal', normX, normY, ts: Date.now() }));
+    }
+  }
+
+  canvas.addEventListener('pointerdown', handlePointerDown);
+
+  let hudTimer = null;
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const distToSun = Math.hypot(e.clientX - currentSunScreen.x, e.clientY - currentSunScreen.y);
+    canvas.style.cursor = distToSun <= currentSunScreen.hitRadius ? 'pointer' : 'crosshair';
+
+    if (e.clientY < 56 && e.clientX > width - 260) {
+      document.body.classList.add('show-hud');
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => document.body.classList.remove('show-hud'), 3000);
+    }
+  });
+
+  const btnScale = document.getElementById('btn-scale');
+  function toggleScaleLabels() {
+    showScaleLabels = !showScaleLabels;
+    btnScale.textContent = `SCALE: ${showScaleLabels ? 'ON' : 'OFF'}`;
+  }
+  btnScale.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleScaleLabels();
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', (e) => {
+    e.stopPropagation();
+    traces.length = 0;
+    ripples.length = 0;
+  });
+
+  document.getElementById('btn-fs').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      emitSignal(0.5, 0.56, false);
+    } else if (e.key === 'i' || e.key === 'I') {
+      document.body.classList.toggle('show-hud');
+    } else if (e.key === 'd' || e.key === 'D') {
+      toggleScaleLabels();
+    } else if (e.key === 'Escape') {
+      setDrawerOpen(false);
+      setSheetOpen(false);
+      sunHudOpen = false;
+    }
+  });
+
+  // ==================================================
+  // 4. スカウター風・太陽テレメトリー描画（日本語併記）
+  // ==================================================
+  function drawSolarScouter(sunX, sunY, solar, nowDate, nowPerf) {
+    if (!sunHudOpen) return;
+
+    const elapsed = nowPerf - sunHudOpenedAt;
+    if (elapsed > 20000) {
+      sunHudOpen = false;
+      return;
+    }
+    const fadeIn = Math.min(1, elapsed / 260);
+    const fadeOut = elapsed > 18500 ? Math.max(0, (20000 - elapsed) / 1500) : 1;
+    const alpha = fadeIn * fadeOut;
+
+    const nextRise = getNextSunrise(nowDate, observer.lat, observer.lon);
+    const distKmStr = `約 ${Math.round(solar.distanceKm / 10000).toLocaleString('ja-JP')}万 km`;
+    const lightMin = Math.floor(solar.lightTimeSec / 60);
+    const lightSec = Math.round(solar.lightTimeSec % 60);
+    const lightTimeStr = `光で ${lightMin}分${String(lightSec).padStart(2, '0')}秒`;
+
+    let riseTimeStr = '極夜・白夜周期';
+    let countdownStr = '--:--:--';
+    if (nextRise) {
+      const hh = String(nextRise.getHours()).padStart(2, '0');
+      const mm = String(nextRise.getMinutes()).padStart(2, '0');
+      riseTimeStr = `${hh}:${mm} 頃`;
+      countdownStr = `あと ${formatCountdown(nextRise.getTime() - nowDate.getTime())}`;
+    }
+
+    const flipX = sunX > width - 270;
+    const flipY = sunY < 145;
+    const dirX = flipX ? -1 : 1;
+    const dirY = flipY ? 1 : -1;
+
+    const elbowX = sunX + dirX * 26;
+    const elbowY = sunY + dirY * 26;
+    const endX = elbowX + dirX * 195;
+
+    ctx.save();
+
+    // 1. 極細のターゲット照準アーク
+    const rot = (nowPerf * 0.0004) % (Math.PI * 2);
+    ctx.strokeStyle = `rgba(242, 242, 238, ${(0.44 * alpha).toFixed(3)})`;
+    ctx.lineWidth = 0.75;
+    for (let k = 0; k < 3; k++) {
+      const a0 = rot + k * ((Math.PI * 2) / 3);
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 17, a0, a0 + 0.72);
+      ctx.stroke();
+    }
+
+    // 2. 引き出し線（斜め45°＋水平ヘアライン）
+    ctx.strokeStyle = `rgba(242, 242, 238, ${(0.38 * alpha).toFixed(3)})`;
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(sunX + dirX * 12, sunY + dirY * 12);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(endX, elbowY);
+    ctx.stroke();
+
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.78 * alpha).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(endX, elbowY, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. デジタル表記（英語＋日本語併記・控えめな階調）
+    ctx.textAlign = flipX ? 'right' : 'left';
+    const textX = elbowX + dirX * 6;
+    const topBaseY = flipY ? elbowY + 14 : elbowY - 38;
+
+    ctx.font = '8.5px "Noto Sans JP", ui-monospace, monospace';
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.48 * alpha).toFixed(3)})`;
+    ctx.fillText(`太陽までの距離 / DISTANCE (${lightTimeStr})`, textX, topBaseY);
+
+    ctx.font = '500 11px ui-monospace, "Noto Sans JP", monospace';
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.9 * alpha).toFixed(3)})`;
+    ctx.fillText(distKmStr, textX, topBaseY + 15);
+
+    const botBaseY = flipY ? elbowY + 44 : elbowY + 15;
+    ctx.font = '8.5px "Noto Sans JP", ui-monospace, monospace';
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.48 * alpha).toFixed(3)})`;
+    ctx.fillText(`つぎの日の出 / NEXT SUNRISE (${riseTimeStr})`, textX, botBaseY);
+
+    ctx.font = '500 11px ui-monospace, "Noto Sans JP", monospace';
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.9 * alpha).toFixed(3)})`;
+    ctx.fillText(countdownStr, textX, botBaseY + 15);
+
+    ctx.restore();
+  }
+
+  // ==================================================
+  // 5. 波紋半径計算と描画ループ
+  // ==================================================
+  function getRippleRadiusPx(rp, elapsedSec) {
+    if (rp.isResonance) {
+      const t = Math.min(1, (elapsedSec * 1000) / (RIPPLE_LIFETIME_MS * 0.65));
+      return Math.max(1, (1 - Math.pow(1 - t, 2.4)) * rp.maxRadiusPx);
+    }
+    const distMeters = C_M_S * elapsedSec;
+    return Math.max(1, distToNormOffset(distMeters) * rp.maxRadiusPx);
+  }
+
+  let lastHudUpdate = 0;
+
+  function render(nowPerf) {
+    const nowDate = new Date();
+    const solar = computeSolarState(nowDate, observer.lat, observer.lon);
+
+    if (nowPerf - lastHudUpdate > 500) {
+      lastHudUpdate = nowPerf;
+      const el = solar.apparentElevation;
+      document.getElementById('hud-status').textContent =
+        `SOLAR EL ${el >= 0 ? '+' : ''}${el.toFixed(2)}° | TRACES ${traces.length}`;
+    }
+
+    // 1. 漆黒の空間 (#050505)
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, width, height);
+
+    const horizonY = Math.round(height * 0.56) + 0.5;
+    const spanX = width - width * 0.16;
+    const azRad = solar.azimuth * DEG;
+    const sunX = (width * 0.5) + Math.sin(azRad) * (spanX * 0.5);
+
+    const el = solar.apparentElevation;
+    const maxSkyH = horizonY - height * 0.1;
+    const maxSubH = height - horizonY - height * 0.08;
+    const sunY = el >= 0
+      ? horizonY - (Math.min(90, el) / 90) * maxSkyH
+      : horizonY + (Math.min(90, Math.abs(el)) / 90) * maxSubH;
+
+    currentSunScreen.x = sunX;
+    currentSunScreen.y = sunY;
+    currentSunScreen.hitRadius = 32;
+
+    // 2. 薄明光
+    const twilightFactor = Math.max(0, 1 - Math.abs(el) / 16);
+    if (twilightFactor > 0.001) {
+      const glowRadius = Math.max(width, height) * 0.5;
+      const glow = ctx.createRadialGradient(sunX, horizonY, 0, sunX, horizonY, glowRadius);
+      const peakAlpha = (el >= -0.833 ? 0.10 : 0.06) * Math.pow(twilightFactor, 1.5);
+      glow.addColorStop(0, `rgba(242, 242, 238, ${peakAlpha.toFixed(4)})`);
+      glow.addColorStop(0.5, `rgba(242, 242, 238, ${(peakAlpha * 0.26).toFixed(4)})`);
+      glow.addColorStop(1, 'rgba(5, 5, 5, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, horizonY);
+    }
+
+    // 3. 太陽（タップ可能な光の核）
+    ctx.save();
+    if (el >= -0.833) {
+      const sunRadius = Math.max(4.5, Math.min(width, height) * 0.01);
+      const halo = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.5, sunX, sunY, sunRadius * 7.0);
+      halo.addColorStop(0, 'rgba(242, 242, 238, 0.52)');
+      halo.addColorStop(0.35, 'rgba(242, 242, 238, 0.11)');
+      halo.addColorStop(1, 'rgba(242, 242, 238, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius * 7.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#F2F2EE';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const depthAlpha = Math.max(0.08, 0.28 * (1 - Math.min(90, Math.abs(el)) / 90));
+      ctx.strokeStyle = `rgba(242, 242, 238, ${depthAlpha.toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(242, 242, 238, ${(depthAlpha * 0.85).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. 一本の極細の水平線と固定対数距離目盛り
+    ctx.strokeStyle = 'rgba(242, 242, 238, 0.34)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(width, horizonY);
+    ctx.stroke();
+
+    const fixedOriginX = Math.round(width * 0.5) + 0.5;
+    const maxScaleSpan = Math.max(width, height) * 0.46;
+
+    ctx.strokeStyle = 'rgba(242, 242, 238, 0.32)';
+    ctx.beginPath();
+    ctx.moveTo(fixedOriginX, horizonY - 3.5);
+    ctx.lineTo(fixedOriginX, horizonY + 3.5);
+    ctx.stroke();
+
+    if (showScaleLabels) {
+      ctx.font = '8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'center';
+    }
+
+    SCALE_MARKS.forEach((mark) => {
+      const offsetPx = distToNormOffset(mark.distM) * maxScaleSpan;
+      [-1, 1].forEach((dir) => {
+        const tx = Math.round(fixedOriginX + dir * offsetPx) + 0.5;
+        if (tx < 20 || tx > width - 20) return;
+        ctx.strokeStyle = 'rgba(242, 242, 238, 0.16)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(tx, horizonY - 2.5);
+        ctx.lineTo(tx, horizonY + 2.5);
+        ctx.stroke();
+
+        if (showScaleLabels && dir === 1) {
+          ctx.fillStyle = 'rgba(242, 242, 238, 0.38)';
+          ctx.fillText(mark.label, tx, horizonY + 15);
+        }
+      });
+    });
+
+    // 5. 期限切れデータの整理
+    for (let i = traces.length - 1; i >= 0; i--) {
+      if (nowPerf - traces[i].born >= TRACE_LIFETIME_MS) traces.splice(i, 1);
+    }
+
+    const activeRippleIds = new Set();
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      const lifeLimit = rp.isResonance ? RIPPLE_LIFETIME_MS * 0.65 : RIPPLE_LIFETIME_MS;
+      if (nowPerf - rp.born >= lifeLimit) ripples.splice(i, 1);
+      else activeRippleIds.add(rp.id);
+    }
+
+    for (let i = 0; i < traces.length; i++) {
+      const set = traces[i].triggeredByRipples;
+      for (const id of set) {
+        if (!activeRippleIds.has(id)) set.delete(id);
+      }
+    }
+
+    // 6. 波紋の描画と過去の光点との幾何学的共鳴
+    const newResonanceSpawns = [];
+
+    for (let i = 0; i < ripples.length; i++) {
+      const rp = ripples[i];
+      const elapsedMs = nowPerf - rp.born;
+      const elapsedSec = elapsedMs / 1000;
+      const lifeLimit = rp.isResonance ? RIPPLE_LIFETIME_MS * 0.65 : RIPPLE_LIFETIME_MS;
+      const lifeRatio = elapsedMs / lifeLimit;
+
+      const radius = getRippleRadiusPx(rp, elapsedSec);
+      const rcx = rp.normX * width;
+      const rcy = rp.normY * height;
+      const alpha = Math.pow(1 - lifeRatio, 2.15) * (rp.isResonance ? 0.45 : 0.62);
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(242, 242, 238, ${alpha.toFixed(4)})`;
+      ctx.lineWidth = rp.isResonance ? 0.75 : 0.9;
+      ctx.beginPath();
+      ctx.arc(rcx, rcy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (!rp.isResonance && elapsedMs <= 160) {
+        const pulseAlpha = (1 - elapsedMs / 160) * 0.65;
+        const antipodeSpan = distToNormOffset(ANTIPODE_DIST_M) * maxScaleSpan * Math.min(1, elapsedMs / 66.7);
+        ctx.strokeStyle = `rgba(242, 242, 238, ${pulseAlpha.toFixed(4)})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(rcx - antipodeSpan, rcy);
+        ctx.lineTo(rcx + antipodeSpan, rcy);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (!rp.isResonance && lifeRatio < 0.85) {
+        for (let j = 0; j < traces.length; j++) {
+          const tr = traces[j];
+          if (tr.triggeredByRipples.has(rp.id)) continue;
+
+          const tx = tr.normX * width;
+          const ty = tr.normY * height;
+          const distToTrace = Math.hypot(tx - rcx, ty - rcy);
+
+          if (Math.abs(radius - distToTrace) <= 7.0) {
+            tr.triggeredByRipples.add(rp.id);
+            tr.lastResonance = nowPerf;
+            tr.resonanceStrength = Math.max(0.35, 1 - lifeRatio);
+            if (newResonanceSpawns.length < 6) {
+              newResonanceSpawns.push({ normX: tr.normX, normY: tr.normY });
+            }
+          }
+        }
+      }
+    }
+
+    for (let i = 0; i < newResonanceSpawns.length; i++) {
+      createRipple(newResonanceSpawns[i].normX, newResonanceSpawns[i].normY, nowPerf, { isResonance: true });
+    }
+
+    // 7. 過去の光点（痕跡）の描画
+    for (let i = 0; i < traces.length; i++) {
+      const tr = traces[i];
+      const ageMs = nowPerf - tr.born;
+      const ageRatio = ageMs / TRACE_LIFETIME_MS;
+      const baseAlpha = Math.pow(1 - ageRatio, 1.55) * 0.58;
+
+      const sinceRes = nowPerf - tr.lastResonance;
+      let resBoost = 0;
+      if (sinceRes >= 0 && sinceRes < RESONANCE_FLASH_MS) {
+        resBoost = Math.pow(1 - sinceRes / RESONANCE_FLASH_MS, 2.0) * tr.resonanceStrength;
+      }
+
+      const totalAlpha = Math.min(1, baseAlpha + resBoost * 0.85);
+      if (totalAlpha <= 0.005) continue;
+
+      const tx = tr.normX * width;
+      const ty = tr.normY * height;
+      const coreRadius = 1.6 + (1 - ageRatio) * 1.1 + resBoost * 2.2;
+
+      ctx.save();
+      if (resBoost > 0.02) {
+        const haloR = coreRadius * (5.5 + resBoost * 5.0);
+        const grad = ctx.createRadialGradient(tx, ty, 0, tx, ty, haloR);
+        grad.addColorStop(0, `rgba(242, 242, 238, ${(resBoost * 0.65).toFixed(4)})`);
+        grad.addColorStop(1, 'rgba(242, 242, 238, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(tx, ty, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const crossLen = 8 + resBoost * 14;
+        ctx.strokeStyle = `rgba(242, 242, 238, ${(resBoost * 0.55).toFixed(4)})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(tx - crossLen, ty);
+        ctx.lineTo(tx + crossLen, ty);
+        ctx.moveTo(tx, ty - crossLen);
+        ctx.lineTo(tx, ty + crossLen);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = `rgba(242, 242, 238, ${totalAlpha.toFixed(4)})`;
+      ctx.beginPath();
+      ctx.arc(tx, ty, coreRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. 太陽スカウターHUD（太陽タップ時のみさりげなく重ねる）
+    drawSolarScouter(sunX, sunY, solar, nowDate, nowPerf);
+
+    requestAnimationFrame(render);
+  }
+
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
