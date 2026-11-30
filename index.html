@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050505">
-<title>RE.RISE — 日は昇る | NAKAJOX EXPERIMENT 009</title>
+<title>RE. RISE — それでも日は昇る | NAKAJOX EXPERIMENT 009</title>
 <style>
   * {
     box-sizing: border-box;
@@ -504,7 +504,7 @@
   </div>
   <div class="cap-touch-box">
     ・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
-    ・<strong>太陽にさわると</strong>：いまの太陽までのきょりと、つぎの日の出までの時間が見られます。やがて光は消えていきますが、地球は回りつづけ、明日もまた日は昇ります。
+    ・<strong>太陽にさわると</strong>：夜中は地平線のしたで鼓動（こどう）しながら次の朝を待っています。さわると、いまの太陽までのきょりと、つぎの日の出までの時間が見られます。
   </div>
   <div class="cap-meta">
     <span id="cap-coords">35.4437° N, 139.6380° E</span>
@@ -565,7 +565,7 @@
         <div class="theory-num">01 / ASTRONOMY &amp; TEMPORALITY</div>
         <h3 class="theory-title">位置天文学と「現在」の連続性</h3>
         <p class="theory-desc">
-          画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側を移動し、夜明けとともに再び水平線を越えて昇る、人間とは無関係な宇宙の時間を示しています。
+          画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側で脈動しながら移動し、夜明けとともに再び水平線を越えて昇る、人間とは無関係な宇宙の時間を示しています。
         </p>
       </article>
 
@@ -841,7 +841,7 @@
 
   let sunHudOpen = false;
   let sunHudOpenedAt = 0;
-  let currentSunScreen = { x: 0, y: 0, hitRadius: 32 };
+  let currentSunScreen = { x: 0, y: 0, hitRadius: 36 };
 
   // 補助的な遠隔通信
   const clientId = (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -1192,7 +1192,27 @@
   }
 
   // ==================================================
-  // 5. 波紋半径計算と描画ループ
+  // 5. 夜間の太陽の「鼓動（ドックンドックン）」と「メラメラ」演算
+  // ==================================================
+  function getNocturnalSolarPulse(nowPerf) {
+    const tSec = nowPerf * 0.001;
+    // 約2.4秒周期の2連心拍リズム（ドクン・ドクン…間…）
+    const cycle = (tSec % 2.4) / 2.4;
+    const beat1 = Math.exp(-Math.pow((cycle - 0.14) / 0.055, 2));
+    const beat2 = 0.62 * Math.exp(-Math.pow((cycle - 0.30) / 0.068, 2));
+    const heartbeat = Math.min(1, beat1 + beat2);
+
+    // メラメラと不規則に揺らぐ熱のゆらぎ（非周期合成波）
+    const f1 = Math.sin(tSec * 4.3 + Math.sin(tSec * 1.7));
+    const f2 = Math.sin(tSec * 7.9 - Math.cos(tSec * 2.9));
+    const f3 = Math.sin(tSec * 13.1 + tSec * 0.5);
+    const flicker = 0.5 + 0.5 * (f1 * 0.45 + f2 * 0.35 + f3 * 0.20);
+
+    return { heartbeat, flicker, tSec };
+  }
+
+  // ==================================================
+  // 6. 波紋半径計算と描画ループ
   // ==================================================
   function getRippleRadiusPx(rp, elapsedSec) {
     if (rp.isResonance) {
@@ -1208,10 +1228,11 @@
   function render(nowPerf) {
     const nowDate = new Date();
     const solar = computeSolarState(nowDate, observer.lat, observer.lon);
+    const el = solar.apparentElevation;
+    const isDay = el >= -0.833;
 
     if (!exhibitionMode && nowPerf - lastHudUpdate > 500) {
       lastHudUpdate = nowPerf;
-      const el = solar.apparentElevation;
       document.getElementById('hud-status').textContent =
         `SOLAR EL ${el >= 0 ? '+' : ''}${el.toFixed(2)}° | TRACES ${traces.length}`;
     }
@@ -1224,7 +1245,6 @@
     const azRad = solar.azimuth * DEG;
     const sunX = (width * 0.5) + Math.sin(azRad) * (spanX * 0.5);
 
-    const el = solar.apparentElevation;
     const maxSkyH = horizonY - height * 0.1;
     const maxSubH = height - horizonY - height * 0.08;
     const sunY = el >= 0
@@ -1233,22 +1253,30 @@
 
     currentSunScreen.x = sunX;
     currentSunScreen.y = sunY;
-    currentSunScreen.hitRadius = 32;
+    // 夜間は鼓動する太陽に気づいて触れやすいよう当たり判定を広めに確保
+    currentSunScreen.hitRadius = isDay ? 34 : 48;
 
+    const { heartbeat, flicker, tSec } = getNocturnalSolarPulse(nowPerf);
+
+    // 薄明〜夜間の水平線の滲み（夜は鼓動に合わせて水平線の裏側からわずかに熱が漏れる）
     const twilightFactor = Math.max(0, 1 - Math.abs(el) / 16);
-    if (twilightFactor > 0.001) {
-      const glowRadius = Math.max(width, height) * 0.5;
+    const glowRadius = Math.max(width, height) * (isDay ? 0.5 : 0.38);
+    const baseTwilightAlpha = (isDay ? 0.10 : 0.06) * Math.pow(twilightFactor, 1.5);
+    const nocturnalLeakAlpha = isDay ? 0 : (0.016 + heartbeat * 0.022 + flicker * 0.008);
+    const peakGlowAlpha = Math.max(baseTwilightAlpha, nocturnalLeakAlpha);
+
+    if (peakGlowAlpha > 0.001) {
       const glow = ctx.createRadialGradient(sunX, horizonY, 0, sunX, horizonY, glowRadius);
-      const peakAlpha = (el >= -0.833 ? 0.10 : 0.06) * Math.pow(twilightFactor, 1.5);
-      glow.addColorStop(0, `rgba(242, 242, 238, ${peakAlpha.toFixed(4)})`);
-      glow.addColorStop(0.5, `rgba(242, 242, 238, ${(peakAlpha * 0.26).toFixed(4)})`);
+      glow.addColorStop(0, `rgba(242, 242, 238, ${peakGlowAlpha.toFixed(4)})`);
+      glow.addColorStop(0.5, `rgba(242, 242, 238, ${(peakGlowAlpha * 0.28).toFixed(4)})`);
       glow.addColorStop(1, 'rgba(5, 5, 5, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, horizonY);
     }
 
+    // 太陽の描画（昼＝恒星の輝き ／ 夜＝地平線の下でドックンドックン＋メラメラ燃える気配）
     ctx.save();
-    if (el >= -0.833) {
+    if (isDay) {
       const sunRadius = Math.max(4.5, Math.min(width, height) * 0.01);
       const halo = ctx.createRadialGradient(sunX, sunY, sunRadius * 0.5, sunX, sunY, sunRadius * 7.0);
       halo.addColorStop(0, 'rgba(242, 242, 238, 0.52)');
@@ -1264,20 +1292,65 @@
       ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const depthAlpha = Math.max(0.08, 0.28 * (1 - Math.min(90, Math.abs(el)) / 90));
-      ctx.strokeStyle = `rgba(242, 242, 238, ${depthAlpha.toFixed(3)})`;
+      // 深さに応じたベース透明度（真夜中でも存在が消えきらないよう下限を確保）
+      const depthFactor = 1 - Math.min(90, Math.abs(el)) / 90;
+      const basePresence = 0.16 + 0.24 * depthFactor;
+
+      // 1) 地下の熱気・コロナのぼんやりした滲み（ドックン＋メラメラ連動）
+      const emberRadius = 26 + heartbeat * 14 + flicker * 7;
+      const emberGrad = ctx.createRadialGradient(sunX, sunY, 1, sunX, sunY, emberRadius);
+      const emberAlpha = (basePresence * 0.55) + heartbeat * 0.18 + flicker * 0.06;
+      emberGrad.addColorStop(0, `rgba(242, 242, 238, ${emberAlpha.toFixed(4)})`);
+      emberGrad.addColorStop(0.45, `rgba(242, 242, 238, ${(emberAlpha * 0.32).toFixed(4)})`);
+      emberGrad.addColorStop(1, 'rgba(242, 242, 238, 0)');
+      ctx.fillStyle = emberGrad;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, emberRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2) 鼓動とともに外へ広がる微かな熱波リング（ドクン・ドクン）
+      if (heartbeat > 0.04) {
+        const pulseRingR = 6.5 + heartbeat * 11.5;
+        ctx.strokeStyle = `rgba(242, 242, 238, ${(heartbeat * 0.34).toFixed(4)})`;
+        ctx.lineWidth = 0.65;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, pulseRingR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3) メラメラとゆらぐコロナの輪郭線（有機的な多角形ゆらぎリング）
+      const coronaBaseR = 5.2 + heartbeat * 1.8;
+      const coronaAlpha = Math.min(0.85, basePresence + heartbeat * 0.28 + flicker * 0.12);
+      ctx.strokeStyle = `rgba(242, 242, 238, ${coronaAlpha.toFixed(4)})`;
       ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 4.5, 0, Math.PI * 2);
+      const segs = 28;
+      for (let s = 0; s <= segs; s++) {
+        const ang = (s / segs) * Math.PI * 2;
+        const flameWave =
+          Math.sin(ang * 3 + tSec * 5.2) * 0.55 +
+          Math.cos(ang * 5 - tSec * 8.1) * 0.35 +
+          Math.sin(ang * 2 + tSec * 3.4) * 0.3;
+        const r = coronaBaseR + flameWave * (0.55 + flicker * 0.55);
+        const px = sunX + Math.cos(ang) * r;
+        const py = sunY + Math.sin(ang) * r;
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
       ctx.stroke();
 
-      ctx.fillStyle = `rgba(242, 242, 238, ${(depthAlpha * 0.85).toFixed(3)})`;
+      // 4) 中心の核（ドックンドックンと膨張・明滅する火種）
+      const coreR = 1.6 + heartbeat * 1.35 + flicker * 0.35;
+      const coreAlpha = Math.min(0.95, basePresence + 0.22 + heartbeat * 0.45);
+      ctx.fillStyle = `rgba(242, 242, 238, ${coreAlpha.toFixed(4)})`;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, 1.3, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, coreR, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
 
+    // 水平線（地平線）
     ctx.strokeStyle = 'rgba(242, 242, 238, 0.34)';
     ctx.lineWidth = 0.8;
     ctx.beginPath();
@@ -1285,6 +1358,7 @@
     ctx.lineTo(width, horizonY);
     ctx.stroke();
 
+    // 対数距離目盛り
     const fixedOriginX = Math.round(width * 0.5) + 0.5;
     const maxScaleSpan = Math.max(width, height) * 0.46;
 
@@ -1318,6 +1392,7 @@
       });
     });
 
+    // 痕跡と波紋の更新・描画
     for (let i = traces.length - 1; i >= 0; i--) {
       if (nowPerf - traces[i].born >= TRACE_LIFETIME_MS) traces.splice(i, 1);
     }
