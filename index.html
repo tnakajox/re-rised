@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050505">
-<title>RE. RISE — それでも日は昇る | NAKAJOX EXPERIMENT 009</title>
+<title>RE.RISE — YET THE SUN RISES | NAKAJOX EXPERIMENT 009</title>
 <style>
   * {
     box-sizing: border-box;
@@ -34,7 +34,7 @@
     touch-action: none;
   }
 
-  /* 展示モード時はINFOおよびINFOから開く説明パネル以外を非表示 */
+  /* 展示モード時はINFO・言語切替および説明パネル以外を非表示 */
   body.exhibition-mode #caption-trigger,
   body.exhibition-mode #archive-trigger,
   body.exhibition-mode #archive-sheet,
@@ -84,18 +84,24 @@
   }
 
   /* ==================================================
-     2. 右下：INFO ↗ テキストリンク（展示モードでも表示）
+     2. 右下：LANG (EN / JA) & INFO ↗ テキストリンク
      ================================================== */
-  #info-trigger {
+  #bottom-right-nav {
     position: fixed;
     right: 20px;
     bottom: 20px;
     z-index: 21;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nav-micro-btn {
     background: none;
     border: none;
     outline: none;
     box-shadow: none;
-    padding: 12px; /* 画面端から32px位置に文字が収まりつつ十分なタップ領域を確保 */
+    padding: 12px 10px;
     color: rgba(242, 242, 238, 0.40);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 9.5px;
@@ -107,26 +113,43 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  #info-trigger:hover,
-  #info-trigger[aria-expanded="true"] {
+  .nav-micro-btn:hover,
+  .nav-micro-btn[aria-expanded="true"] {
     color: rgba(242, 242, 238, 0.92);
   }
 
+  .nav-sep {
+    color: rgba(242, 242, 238, 0.18);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    pointer-events: none;
+  }
+
+  .lang-opt {
+    transition: color 0.25s ease, opacity 0.25s ease;
+    opacity: 0.45;
+  }
+
+  .lang-opt.active {
+    color: #F2F2EE;
+    opacity: 1;
+  }
+
   /* ==================================================
-     3. 既存の説明パネル（INFO / タイトルから開閉）
+     3. 説明パネル（INFO / タイトルから開閉）
      ================================================== */
   #caption-drawer {
     position: fixed;
     top: 62px;
     left: 28px;
     z-index: 22;
-    width: min(410px, calc(100vw - 56px));
+    width: min(420px, calc(100vw - 56px));
     max-height: calc(100vh - 116px);
     overflow-y: auto;
     padding: 20px 22px 20px;
     border-left: 1px solid rgba(242, 242, 238, 0.3);
     border-top: 1px solid rgba(242, 242, 238, 0.14);
-    background: rgba(5, 5, 5, 0.90);
+    background: rgba(5, 5, 5, 0.92);
     backdrop-filter: blur(12px);
     opacity: 0;
     transform: translateY(-6px);
@@ -142,11 +165,10 @@
     pointer-events: auto;
   }
 
-  /* 右下のINFOから開いたときは右下に自然に配置 */
   #caption-drawer.from-info {
     top: auto;
     left: auto;
-    right: 32px;
+    right: 30px;
     bottom: 64px;
     border-left: none;
     border-right: 1px solid rgba(242, 242, 238, 0.3);
@@ -191,28 +213,28 @@
     margin-top: 6px;
     font-size: 17px;
     font-weight: 400;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     color: #F2F2EE;
   }
 
-  .cap-ja-title {
-    margin-top: 2px;
-    font-family: "Noto Sans JP", sans-serif;
+  .cap-sub-title {
+    margin-top: 3px;
+    font-family: "Helvetica Neue", "Noto Sans JP", sans-serif;
     font-weight: 400;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    color: rgba(242, 242, 238, 0.72);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: rgba(242, 242, 238, 0.68);
   }
 
   .cap-body {
     margin-top: 14px;
     padding-top: 14px;
     border-top: 1px solid rgba(242, 242, 238, 0.12);
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 12px;
-    line-height: 2.0;
-    letter-spacing: 0.04em;
+    line-height: 1.95;
+    letter-spacing: 0.03em;
     color: rgba(242, 242, 238, 0.88);
   }
 
@@ -221,15 +243,14 @@
     padding: 12px 14px;
     border-left: 1px solid rgba(242, 242, 238, 0.28);
     background: rgba(242, 242, 238, 0.03);
-    font-family: "Noto Sans JP", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 11.5px;
-    line-height: 1.95;
-    letter-spacing: 0.03em;
+    line-height: 1.9;
+    letter-spacing: 0.025em;
     color: rgba(242, 242, 238, 0.84);
   }
 
-  /* 説明パネル内の光速・時間距離スケール情報 */
   .cap-scale-box {
     margin-top: 14px;
     padding: 12px 14px;
@@ -264,7 +285,6 @@
   }
 
   .cap-speed-sub {
-    font-family: "Noto Sans JP", sans-serif;
     font-size: 10.5px;
     color: rgba(242, 242, 238, 0.64);
   }
@@ -284,9 +304,8 @@
   }
 
   .cap-scale-target {
-    font-family: "Noto Sans JP", sans-serif;
     font-size: 11px;
-    color: rgba(242, 242, 238, 0.80);
+    color: rgba(242, 242, 238, 0.82);
   }
 
   .cap-scale-dist {
@@ -306,15 +325,12 @@
 
   .cap-scale-note {
     margin-top: 8px;
-    font-family: "Noto Sans JP", sans-serif;
     font-size: 9.5px;
     color: rgba(242, 242, 238, 0.44);
   }
 
   .cap-touch-box {
     margin-top: 12px;
-    font-family: "Noto Sans JP", sans-serif;
-    font-weight: 400;
     font-size: 11px;
     line-height: 1.85;
     color: rgba(242, 242, 238, 0.68);
@@ -353,7 +369,7 @@
   }
 
   /* ==================================================
-     4. 左下：わび・さびの余白に寄り添うステートメント見出し（トリガー）
+     4. 左下：ステートメント見出し（トリガー）
      ================================================== */
   #archive-trigger {
     position: fixed;
@@ -402,7 +418,7 @@
     z-index: 25;
     max-height: 82vh;
     overflow-y: auto;
-    background: rgba(5, 5, 5, 0.95);
+    background: rgba(5, 5, 5, 0.96);
     border-top: 1px solid rgba(242, 242, 238, 0.22);
     backdrop-filter: blur(14px);
     padding: 36px 6vw 48px;
@@ -443,11 +459,16 @@
 
   .sheet-heading {
     margin-top: 6px;
-    font-family: "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 18px;
     letter-spacing: 0.14em;
     color: #F2F2EE;
+  }
+
+  .sheet-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .sheet-close {
@@ -474,34 +495,32 @@
   }
 
   .statement-lead {
-    font-family: "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: clamp(15px, 1.9vw, 18px);
-    line-height: 2.0;
-    letter-spacing: 0.08em;
+    line-height: 1.95;
+    letter-spacing: 0.06em;
     color: #F2F2EE;
     margin-bottom: 18px;
   }
 
   .statement-text {
-    font-family: "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 13px;
-    line-height: 2.25;
-    letter-spacing: 0.05em;
+    line-height: 2.15;
+    letter-spacing: 0.04em;
     color: rgba(242, 242, 238, 0.78);
     max-width: 760px;
   }
 
   .statement-text p + p {
-    margin-top: 1.4em;
+    margin-top: 1.35em;
   }
 
   .statement-coda {
     margin-top: 1.8em;
     font-weight: 500;
     color: #F2F2EE;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
   }
 
   .theory-grid {
@@ -525,20 +544,18 @@
 
   .theory-title {
     margin-top: 6px;
-    font-family: "Noto Sans JP", sans-serif;
     font-weight: 500;
     font-size: 13.5px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: #F2F2EE;
   }
 
   .theory-desc {
     margin-top: 10px;
-    font-family: "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 12px;
-    line-height: 2.0;
-    letter-spacing: 0.04em;
+    line-height: 1.95;
+    letter-spacing: 0.03em;
     color: rgba(242, 242, 238, 0.68);
   }
 
@@ -639,80 +656,68 @@
 <!-- 左上：タイトル -->
 <button type="button" id="caption-trigger" aria-expanded="false" aria-controls="caption-drawer">
   <span class="trigger-hairline"></span>
-  <span>009 / RE. RISE</span>
+  <span>009 / RE.RISE</span>
 </button>
 
-<!-- 右下：INFO ↗ テキストリンク（展示モードでも表示） -->
-<button type="button" id="info-trigger" aria-expanded="false" aria-controls="caption-drawer">INFO ↗</button>
+<!-- 右下：言語切替 (EN / JA) & INFO ↗ -->
+<div id="bottom-right-nav">
+  <button type="button" class="nav-micro-btn" id="lang-trigger" aria-label="Switch Language">
+    <span class="lang-opt" data-lang="en">EN</span>/<span class="lang-opt" data-lang="ja">JA</span>
+  </button>
+  <span class="nav-sep">|</span>
+  <button type="button" class="nav-micro-btn" id="info-trigger" aria-expanded="false" aria-controls="caption-drawer">INFO ↗</button>
+</div>
 
-<!-- 既存の説明パネル（光速度・距離スケール・太陽位置計算・やさしい解説を統合） -->
+<!-- 説明パネル -->
 <aside id="caption-drawer" aria-hidden="true">
   <div class="cap-head-row">
     <div class="cap-eyebrow">NAKAJOX EXPERIMENT 009</div>
-    <button type="button" class="cap-close-btn" id="btn-close-caption" aria-label="閉じる">CLOSE ×</button>
+    <button type="button" class="cap-close-btn" id="btn-close-caption" aria-label="Close">CLOSE ×</button>
   </div>
-  <div class="cap-title">RE. RISE</div>
-  <div class="cap-ja-title">それでも日は昇る</div>
-  <p class="cap-body">
-    地球と月は、<strong>目とコンタクトレンズ</strong>くらいのちかさ。<br>
-    でも、いちばん近いとなりの星でさえ、光の速さで進んでも4年以上かかるほど遠くにあります。<br>
-    この広い宇宙のなかで、わたしたちは小さな存在です。誰かと出会っても、その人の時間と完全に重なることはありません。
-  </p>
-  <div class="cap-ripple-note">
-    <strong>波紋（はもん）は、光が進んだ距離。つまり時間だよ。</strong><br>
-    <br>
-    画面をタッチすると、そこから円が広がります。<br>
-    この波紋は、光の信号が進んだ距離を表しています。<br>
-    <br>
-    光は1秒間に約30万km進みます。<br>
-    つまり、波紋が広がるほど、タッチしてから時間が経っているということです。<br>
-    <br>
-    <strong>距離と時間は、つながっています。</strong><br>
-    画面では、とてもとても遠い距離も見えるように、対数（たいすう）スケールで距離を縮めて表現しています。
-  </div>
+  <div class="cap-title">RE.RISE</div>
+  <div class="cap-sub-title" id="cap-subtitle">YET THE SUN RISES</div>
+  <p class="cap-body" id="cap-body"></p>
+  <div class="cap-ripple-note" id="cap-ripple-note"></div>
 
   <!-- 光速度と距離・時間スケール情報 -->
   <div class="cap-scale-box">
-    <div class="cap-scale-kicker">SPEED OF LIGHT / 光速</div>
+    <div class="cap-scale-kicker">SPEED OF LIGHT</div>
     <div class="cap-speed-row">
       <span class="cap-speed-val">299,792 km/s</span>
-      <span class="cap-speed-sub">光が1秒間に進む距離</span>
+      <span class="cap-speed-sub" id="cap-speed-sub"></span>
     </div>
 
-    <div class="cap-scale-kicker" style="margin-top: 10px;">LIGHT / TIME SCALE｜光の到達時間</div>
+    <div class="cap-scale-kicker" style="margin-top: 10px;">LIGHT / TIME SCALE</div>
     <div class="cap-scale-list">
       <div class="cap-scale-item">
         <div class="cap-scale-target">
-          地球の反対側まで
-          <span class="cap-scale-dist">約20,015 km（地表に沿った距離）</span>
+          <span id="scale-t1"></span>
+          <span class="cap-scale-dist" id="scale-d1"></span>
         </div>
         <span class="cap-scale-time">0.067 sec</span>
       </div>
       <div class="cap-scale-item">
         <div class="cap-scale-target">
-          太陽まで
-          <span class="cap-scale-dist">約1億5,000万 km</span>
+          <span id="scale-t2"></span>
+          <span class="cap-scale-dist" id="scale-d2"></span>
         </div>
         <span class="cap-scale-time">08:20</span>
       </div>
       <div class="cap-scale-item">
         <div class="cap-scale-target">
-          太陽以外で最も近い恒星まで
-          <span class="cap-scale-dist">プロキシマ・ケンタウリ</span>
+          <span id="scale-t3"></span>
+          <span class="cap-scale-dist" id="scale-d3"></span>
         </div>
         <span class="cap-scale-time">4.24 YEARS</span>
       </div>
     </div>
-    <div class="cap-scale-note">距離表現には対数スケールを使用</div>
+    <div class="cap-scale-note" id="cap-scale-note"></div>
   </div>
 
-  <div class="cap-touch-box">
-    ・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
-    ・<strong>太陽にさわると</strong>：観測地点の緯度・経度と現在時刻から太陽の位置を計算しています。夜中は地平線のしたで鼓動（こどう）しながら次の朝を待っています。さわると、いまの太陽までのきょりと、つぎの日の出までの時間が見られます。
-  </div>
+  <div class="cap-touch-box" id="cap-touch-box"></div>
   <div class="cap-meta">
     <span id="cap-coords">35.4437° N, 139.6380° E</span>
-    <button type="button" class="cap-loc-btn" id="btn-relocate">いまの場所にあわせる</button>
+    <button type="button" class="cap-loc-btn" id="btn-relocate"></button>
   </div>
 </aside>
 
@@ -728,16 +733,157 @@
     <div class="sheet-head">
       <div>
         <div class="sheet-kicker">NAKAJOX EXPERIMENT 009 — STATEMENT &amp; NOTES</div>
-        <h2 class="sheet-heading">RE. RISE — それでも日は昇る</h2>
+        <h2 class="sheet-heading" id="sheet-heading">RE.RISE — YET THE SUN RISES</h2>
       </div>
-      <button type="button" class="sheet-close" id="btn-close-sheet">CLOSE ×</button>
+      <div class="sheet-head-actions">
+        <button type="button" class="sheet-close" id="btn-sheet-lang">EN / JA</button>
+        <button type="button" class="sheet-close" id="btn-close-sheet">CLOSE ×</button>
+      </div>
     </div>
 
     <div class="statement-block">
-      <p class="statement-lead">
-        私たちが生きているこの世界は、宇宙の中のほんの小さな場所にすぎない。
-      </p>
-      <div class="statement-text">
+      <p class="statement-lead" id="statement-lead"></p>
+      <div class="statement-text" id="statement-text"></div>
+    </div>
+
+    <div class="theory-grid" id="theory-grid"></div>
+
+    <div class="sheet-footer">
+      <span>NAKAJOX EXPERIMENT 009 — REAL-TIME SOLAR &amp; RESONANCE OBSERVATION</span>
+      <a href="https://joelabo.xyz" target="_blank" rel="noopener">© joelabo.xyz ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- 設営用ステータス（Iキーまたは右上ホバーで切替） -->
+<div id="hud" aria-hidden="true">
+  <div id="hud-status">SOLAR EL --° | TRACES 0</div>
+  <div class="hud-controls">
+    <button type="button" class="hud-btn" id="btn-exhibition">EXHIBITION (E)</button>
+    <button type="button" class="hud-btn" id="btn-clear">CLEAR</button>
+    <button type="button" class="hud-btn" id="btn-fs">FULLSCREEN</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================================================
+  // 0. バイリンガル辞書（EN / JA）
+  // ==================================================
+  const I18N = {
+    en: {
+      htmlLang: 'en',
+      pageTitle: 'RE.RISE — YET THE SUN RISES | NAKAJOX EXPERIMENT 009',
+      subtitle: 'YET THE SUN RISES',
+      capBody: `The Earth and the Moon are as close as <strong>an eye and a contact lens</strong>.<br>
+        Yet even the nearest neighboring star lies over four years away at the speed of light.<br>
+        Within this vast cosmos, our existence is brief and small. Even when we cross paths with another, our moments never fully overlap.`,
+      capRippleNote: `<strong>A ripple is the distance light has traveled—which is time itself.</strong><br><br>
+        Touch anywhere to release an expanding circle of light. Its radius represents how far a light signal travels through space.<br><br>
+        Light moves at roughly 300,000 km per second. The wider the ripple grows, the more time has passed since your touch.<br><br>
+        <strong>Distance and time are inseparable.</strong><br>
+        To render cosmic scale within a single frame, spatial distance is compressed logarithmically.`,
+      speedSub: 'Distance light travels in one second',
+      scaleT1: 'Antipode of the Earth',
+      scaleD1: 'Approx. 20,015 km (along the surface)',
+      scaleT2: 'To the Sun',
+      scaleD2: 'Approx. 150 million km',
+      scaleT3: 'Nearest Star Beyond the Sun',
+      scaleD3: 'Proxima Centauri',
+      scaleNote: 'Spatial distance is mapped on a logarithmic scale.',
+      capTouchBox: `・<strong>Resonance of Past Traces</strong>: Each touch leaves a faint point of light that fades over four minutes. When a new ripple crosses an older trace, that vanishing memory resonates and briefly illuminates.<br>
+        ・<strong>Touching the Sun</strong>: Solar coordinates are calculated in real time from your latitude, longitude, and clock. At night, the Sun pulses beneath the horizon awaiting dawn. Tap it to reveal its live distance and countdown to sunrise.`,
+      relocateIdle: 'USE CURRENT LOCATION',
+      relocateLoading: 'LOCATING...',
+      relocateDone: 'LOCATION SYNCED',
+      relocateFallback: 'DEFAULT COORDINATES',
+      sheetHeading: 'RE.RISE — YET THE SUN RISES',
+      statementLead: 'The world we inhabit is only a tiny speck within the vastness of the cosmos.',
+      statementHtml: `
+        <p>
+          Even the gap between the Earth and the Moon is astonishingly close against the scale of the universe.<br>
+          Light leaving the Sun still takes roughly eight minutes and twenty seconds to reach our eyes.
+        </p>
+        <p>
+          Each ripple expanding across the screen traces the distance light has traveled—and at the very same time, the passage of time itself.
+        </p>
+        <p>
+          Where someone touches, a point of light is born and radiates outward.<br>
+          Eventually, that wave meets a fading trace left behind by someone before.<br>
+          For a brief instant, a vanishing spark awakens and shines again.
+        </p>
+        <p>
+          Every signal fades.<br>
+          The moment someone was here never returns.<br>
+          Yet the trace they left behind may still reach someone who arrives later.
+        </p>
+        <p>
+          How small, and how fleeting, our existence is.
+        </p>
+        <p class="statement-coda">
+          Yet, the sun still rises.
+        </p>`,
+      theories: [
+        {
+          num: '01 / ASTRONOMY & TEMPORALITY',
+          title: 'Positional Astronomy & Continuous Present',
+          desc: 'The Sun on screen is not a looped animation. Its declination, hour angle, and atmospheric refraction are computed in real time from the observer’s coordinates and clock. Beneath the horizon at night, it pulses silently until dawn—an indifferent cosmic clock independent of human presence.'
+        },
+        {
+          num: '02 / COSMOLOGY & LIGHT SPEED',
+          title: 'Invariance of Light Speed & Spacetime Scale',
+          desc: 'Under the universe’s absolute speed limit of 299,792 km/s, distance and time become one. A signal crosses half the Earth in 0.067 seconds, reaches the Sun in 8 minutes 20 seconds, and takes 4.24 years to reach Proxima Centauri. The horizon’s logarithmic ticks compress these vast intervals onto a single line.'
+        },
+        {
+          num: '03 / RELATIONAL AESTHETICS',
+          title: 'Impermanent Traces & Asynchronous Resonance',
+          desc: 'Each touch leaves a luminous point that decays over four minutes. When a later visitor’s ripple intersects that trace, the past presence momentarily resonates without names, archives, or permanent records—visualizing an anonymous, asynchronous encounter across time.'
+        }
+      ],
+      rippleTelemetryHeader: 'LIGHT TRAVEL TIME',
+      rippleTelemetryDist: (d) => `DISTANCE: ${d}`,
+      formatDist: (km) => km < 10000
+        ? `~${Math.round(km).toLocaleString('en-US')} km`
+        : `~${(km / 1e6).toFixed(2)}M km`,
+      scouterDistLabel: (min, sec) => `SUN DISTANCE (${min}m ${String(sec).padStart(2, '0')}s by light)`,
+      scouterDistVal: (km) => `~${(km / 1e6).toFixed(2)}M km`,
+      scouterRiseLabel: (riseStr) => `NEXT SUNRISE (${riseStr})`,
+      scouterRiseVal: (cd) => `IN ${cd}`,
+      polarCycle: 'POLAR DAY / NIGHT'
+    },
+    ja: {
+      htmlLang: 'ja',
+      pageTitle: 'RE.RISE — それでも日は昇る | NAKAJOX EXPERIMENT 009',
+      subtitle: 'それでも日は昇る',
+      capBody: `地球と月は、<strong>目とコンタクトレンズ</strong>くらいのちかさ。<br>
+        でも、いちばん近いとなりの星でさえ、光の速さで進んでも4年以上かかるほど遠くにあります。<br>
+        この広い宇宙のなかで、わたしたちは小さな存在です。誰かと出会っても、その人の時間と完全に重なることはありません。`,
+      capRippleNote: `<strong>波紋（はもん）は、光が進んだ距離。つまり時間だよ。</strong><br><br>
+        画面をタッチすると、そこから円が広がります。<br>
+        この波紋は、光の信号が進んだ距離を表しています。<br><br>
+        光は1秒間に約30万km進みます。<br>
+        つまり、波紋が広がるほど、タッチしてから時間が経っているということです。<br><br>
+        <strong>距離と時間は、つながっています。</strong><br>
+        画面では、とてもとても遠い距離も見えるように、対数（たいすう）スケールで距離を縮めて表現しています。`,
+      speedSub: '光が1秒間に進む距離',
+      scaleT1: '地球の反対側まで',
+      scaleD1: '約20,015 km（地表に沿った距離）',
+      scaleT2: '太陽まで',
+      scaleD2: '約1億5,000万 km',
+      scaleT3: '太陽以外で最も近い恒星まで',
+      scaleD3: 'プロキシマ・ケンタウリ',
+      scaleNote: '距離表現には対数スケールを使用',
+      capTouchBox: `・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
+        ・<strong>太陽にさわると</strong>：観測地点の緯度・経度と現在時刻から太陽の位置を計算しています。夜中は地平線のしたで鼓動（こどう）しながら次の朝を待っています。さわると、いまの太陽までのきょりと、つぎの日の出までの時間が見られます。`,
+      relocateIdle: 'いまの場所にあわせる',
+      relocateLoading: '取得中...',
+      relocateDone: '現在地にあわせました',
+      relocateFallback: '基準地点を表示中',
+      sheetHeading: 'RE.RISE — それでも日は昇る',
+      statementLead: '私たちが生きているこの世界は、宇宙の中のほんの小さな場所にすぎない。',
+      statementHtml: `
         <p>
           地球と月の距離でさえ、宇宙の広さと比べれば驚くほど近い。<br>
           太陽から届く光にも、約8分20秒の時間がかかる。
@@ -760,57 +906,89 @@
         </p>
         <p class="statement-coda">
           それでも、ただ日は昇る。
-        </p>
-      </div>
-    </div>
+        </p>`,
+      theories: [
+        {
+          num: '01 / ASTRONOMY & TEMPORALITY',
+          title: '位置天文学と「現在」の連続性',
+          desc: '画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側で脈動しながら移動し、夜明けとともに再び水平線を越えて昇る、人間とは無関係な宇宙の時間を示しています。'
+        },
+        {
+          num: '02 / COSMOLOGY & LIGHT SPEED',
+          title: '光速不変の原理と時空の距離',
+          desc: '秒速約30万キロメートル（299,792 km/s）という宇宙の絶対的な速度制限のもとでは、距離と時間は不可分に結びついています。地球の反対側（約2万キロ先）へはわずか0.067秒で届く光も、太陽までは約8分20秒、最も近い恒星プロキシマ・ケンタウリまでは約4.24年を要します。水平線の対数スケールは、この巨大な時空の隔たりを圧縮して示しています。'
+        },
+        {
+          num: '03 / RELATIONAL AESTHETICS',
+          title: '無常の痕跡と非同期の共鳴',
+          desc: '鑑賞者が触れた場所には白い光点が記憶として留まり、約4分間かけてゆっくりと減衰して消えていきます。別の時間に訪れた誰かの波紋がその光点に到達した瞬間、過去の痕跡が一瞬だけ呼び覚まされて共鳴します。名前も記録も残らない、非同期の交差を視覚化した構造です。'
+        }
+      ],
+      rippleTelemetryHeader: 'LIGHT TRAVEL TIME / 光の進んだ時間',
+      rippleTelemetryDist: (d) => `光の進んだ距離：${d}`,
+      formatDist: (km) => km < 10000
+        ? `約${Math.round(km).toLocaleString('ja-JP')} km`
+        : `約${Math.round(km / 10000).toLocaleString('ja-JP')}万 km`,
+      scouterDistLabel: (min, sec) => `太陽までの距離（光で ${min}分${String(sec).padStart(2, '0')}秒）`,
+      scouterDistVal: (km) => `約 ${Math.round(km / 10000).toLocaleString('ja-JP')}万 km`,
+      scouterRiseLabel: (riseStr) => `つぎの日の出（${riseStr} 頃）`,
+      scouterRiseVal: (cd) => `あと ${cd}`,
+      polarCycle: '極夜・白夜周期'
+    }
+  };
 
-    <div class="theory-grid">
+  const params = new URLSearchParams(window.location.search);
+  const paramLang = params.get('lang');
+  let currentLang = (paramLang === 'en' || paramLang === 'ja')
+    ? paramLang
+    : ((navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en');
+
+  let locationStatusKey = 'relocateIdle';
+
+  function applyLanguage(lang) {
+    currentLang = I18N[lang] ? lang : 'en';
+    const t = I18N[currentLang];
+
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+
+    document.querySelectorAll('.lang-opt').forEach((el) => {
+      el.classList.toggle('active', el.dataset.lang === currentLang);
+    });
+
+    document.getElementById('cap-subtitle').textContent = t.subtitle;
+    document.getElementById('cap-body').innerHTML = t.capBody;
+    document.getElementById('cap-ripple-note').innerHTML = t.capRippleNote;
+    document.getElementById('cap-speed-sub').textContent = t.speedSub;
+
+    document.getElementById('scale-t1').textContent = t.scaleT1;
+    document.getElementById('scale-d1').textContent = t.scaleD1;
+    document.getElementById('scale-t2').textContent = t.scaleT2;
+    document.getElementById('scale-d2').textContent = t.scaleD2;
+    document.getElementById('scale-t3').textContent = t.scaleT3;
+    document.getElementById('scale-d3').textContent = t.scaleD3;
+    document.getElementById('cap-scale-note').textContent = t.scaleNote;
+
+    document.getElementById('cap-touch-box').innerHTML = t.capTouchBox;
+    document.getElementById('btn-relocate').textContent = t[locationStatusKey] || t.relocateIdle;
+
+    document.getElementById('sheet-heading').textContent = t.sheetHeading;
+    document.getElementById('statement-lead').textContent = t.statementLead;
+    document.getElementById('statement-text').innerHTML = t.statementHtml;
+
+    const theoryGrid = document.getElementById('theory-grid');
+    theoryGrid.innerHTML = t.theories.map((item) => `
       <article class="theory-item">
-        <div class="theory-num">01 / ASTRONOMY &amp; TEMPORALITY</div>
-        <h3 class="theory-title">位置天文学と「現在」の連続性</h3>
-        <p class="theory-desc">
-          画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側で脈動しながら移動し、夜明けとともに再び水平線を越えて昇る、人間とは無関係な宇宙の時間を示しています。
-        </p>
+        <div class="theory-num">${item.num}</div>
+        <h3 class="theory-title">${item.title}</h3>
+        <p class="theory-desc">${item.desc}</p>
       </article>
+    `).join('');
+  }
 
-      <article class="theory-item">
-        <div class="theory-num">02 / COSMOLOGY &amp; LIGHT SPEED</div>
-        <h3 class="theory-title">光速不変の原理と時空の距離</h3>
-        <p class="theory-desc">
-          秒速約30万キロメートル（299,792 km/s）という宇宙の絶対的な速度制限のもとでは、距離と時間は不可分に結びついています。地球の反対側（約2万キロ先）へはわずか0.067秒で届く光も、太陽までは約8分20秒、最も近い恒星プロキシマ・ケンタウリまでは約4.24年を要します。水平線の対数スケールは、この巨大な時空の隔たりを圧縮して示しています。
-        </p>
-      </article>
-
-      <article class="theory-item">
-        <div class="theory-num">03 / RELATIONAL AESTHETICS</div>
-        <h3 class="theory-title">無常の痕跡と非同期の共鳴</h3>
-        <p class="theory-desc">
-          鑑賞者が触れた場所には白い光点が記憶として留まり、約4分間かけてゆっくりと減衰して消えていきます。別の時間に訪れた誰かの波紋がその光点に到達した瞬間、過去の痕跡が一瞬だけ呼び覚まされて共鳴します。名前も記録も残らない、非同期の交差を視覚化した構造です。
-        </p>
-      </article>
-    </div>
-
-    <div class="sheet-footer">
-      <span>NAKAJOX EXPERIMENT 009 — REAL-TIME SOLAR &amp; RESONANCE OBSERVATION</span>
-      <a href="https://electriclady.xyz" target="_blank" rel="noopener">© electriclady.xyz ↗</a>
-    </div>
-  </div>
-</section>
-
-<!-- 設営用ステータス（Iキーまたは右上ホバーで切替） -->
-<div id="hud" aria-hidden="true">
-  <div id="hud-status">SOLAR EL --° | TRACES 0</div>
-  <div class="hud-controls">
-    <button type="button" class="hud-btn" id="btn-exhibition">EXHIBITION (E)</button>
-    <button type="button" class="hud-btn" id="btn-clear">CLEAR</button>
-    <button type="button" class="hud-btn" id="btn-fs">FULLSCREEN</button>
-  </div>
-</div>
-
-<script>
-(() => {
-  'use strict';
-
+  // ==================================================
+  // 1. 物理・天文学定数および座標初期化
+  // ==================================================
   const DEG = Math.PI / 180;
   const RAD = 180 / Math.PI;
   const C_M_S = 299792458; // 真空中の光速 (m/s)
@@ -841,7 +1019,6 @@
     return { lat, lon };
   }
 
-  const params = new URLSearchParams(window.location.search);
   const parsedParamCoords = parseValidCoord(params.get('lat'), params.get('lon'));
 
   const observer = {
@@ -907,25 +1084,30 @@
 
   function requestCurrentLocation(btnEl) {
     if (!navigator.geolocation) return;
-    if (btnEl) btnEl.textContent = '取得中...';
+    locationStatusKey = 'relocateLoading';
+    if (btnEl) btnEl.textContent = I18N[currentLang][locationStatusKey];
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const ok = applyObserverCoords(pos.coords.latitude, pos.coords.longitude);
-        if (btnEl) btnEl.textContent = ok ? '現在地にあわせました' : '基準地点を表示中';
+        locationStatusKey = ok ? 'relocateDone' : 'relocateFallback';
+        if (btnEl) btnEl.textContent = I18N[currentLang][locationStatusKey];
       },
       () => {
-        if (btnEl) btnEl.textContent = '基準地点を表示中';
+        locationStatusKey = 'relocateFallback';
+        if (btnEl) btnEl.textContent = I18N[currentLang][locationStatusKey];
       },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
     );
   }
+
+  applyLanguage(currentLang);
 
   if (!parsedParamCoords) {
     requestCurrentLocation(null);
   }
 
   // ==================================================
-  // 1. 天文学的演算 — THE SUN（太陽座標・距離・次の日の出）
+  // 2. 天文学的演算 — THE SUN（太陽座標・距離・次の日の出）
   // ==================================================
   function computeSolarState(date, latDeg, lonDeg) {
     const jd = date.getTime() / 86400000 + 2440587.5;
@@ -1025,14 +1207,6 @@
     return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
   }
 
-  function formatLightDistanceJa(distKm) {
-    if (distKm < 10000) {
-      return `約${Math.round(distKm).toLocaleString('ja-JP')} km`;
-    }
-    const man = Math.round(distKm / 10000);
-    return `約${man.toLocaleString('ja-JP')}万 km`;
-  }
-
   function formatElapsedLightTime(sec) {
     const mins = Math.floor(sec / 60);
     const secs = sec % 60;
@@ -1040,7 +1214,7 @@
   }
 
   // ==================================================
-  // 2. 過去の光点（痕跡）と新しいタッチによる共鳴
+  // 3. 過去の光点（痕跡）と新しいタッチによる共鳴
   // ==================================================
   const MAX_TRACES = 100;
   const TRACE_LIFETIME_MS = 240000;
@@ -1058,7 +1232,6 @@
   let sunHudOpenedAt = 0;
   let currentSunScreen = { x: 0, y: 0, hitRadius: 36 };
 
-  // 補助的な遠隔通信
   const clientId = (typeof crypto !== 'undefined' && crypto.randomUUID)
     ? crypto.randomUUID()
     : `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
@@ -1156,10 +1329,11 @@
   }
 
   // ==================================================
-  // 3. UI・インタラクション制御（INFO ↗ および展示モード対応）
+  // 4. UI・インタラクション制御
   // ==================================================
   const captionTrigger = document.getElementById('caption-trigger');
   const infoTrigger = document.getElementById('info-trigger');
+  const langTrigger = document.getElementById('lang-trigger');
   const captionDrawer = document.getElementById('caption-drawer');
   const archiveTrigger = document.getElementById('archive-trigger');
   const archiveSheet = document.getElementById('archive-sheet');
@@ -1203,7 +1377,16 @@
     };
   }
 
-  // 背後のCanvasへのクリック誤作動（波紋発生）を確実に防止
+  function toggleLang(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    applyLanguage(currentLang === 'en' ? 'ja' : 'en');
+  }
+
+  langTrigger.addEventListener('pointerdown', (e) => e.stopPropagation());
+  langTrigger.addEventListener('click', toggleLang);
+  document.getElementById('btn-sheet-lang').addEventListener('click', toggleLang);
+
   captionTrigger.addEventListener('pointerdown', (e) => e.stopPropagation());
   captionTrigger.addEventListener('click', handleToggleCaption('title'));
 
@@ -1316,6 +1499,8 @@
     if (e.code === 'Space') {
       e.preventDefault();
       emitSignal(0.5, 0.56, false);
+    } else if (e.key === 'l' || e.key === 'L') {
+      applyLanguage(currentLang === 'en' ? 'ja' : 'en');
     } else if (e.key === 'e' || e.key === 'E') {
       setExhibitionMode(!exhibitionMode);
     } else if (e.key === 'i' || e.key === 'I') {
@@ -1335,7 +1520,7 @@
   });
 
   // ==================================================
-  // 4. 波紋のテレメトリー表示（タッチ時のみ表示）
+  // 5. 波紋のテレメトリー表示（タッチ時のみ表示）
   // ==================================================
   function drawRippleTelemetry(rcx, rcy, radius, elapsedSec, lifeRatio) {
     const fadeIn = Math.min(1, elapsedSec / 0.25);
@@ -1343,9 +1528,10 @@
     const alpha = fadeIn * fadeOut * 0.92;
     if (alpha <= 0.02) return;
 
+    const t = I18N[currentLang];
     const distKm = (C_M_S * elapsedSec) / 1000;
     const timeStr = formatElapsedLightTime(elapsedSec);
-    const distStr = formatLightDistanceJa(distKm);
+    const distStr = t.formatDist(distKm);
 
     const flipX = rcx + radius * 0.7 + 185 > width;
     const flipY = rcy - radius * 0.7 - 54 < 24;
@@ -1377,24 +1563,24 @@
     const textX = elbowX + dirX * 5;
     const topY = flipY ? elbowY + 13 : elbowY - 32;
 
-    ctx.font = '400 10px "Noto Sans JP", ui-monospace, monospace';
+    ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.66 * alpha).toFixed(3)})`;
-    ctx.fillText('LIGHT TRAVEL TIME / 光の進んだ時間', textX, topY);
+    ctx.fillText(t.rippleTelemetryHeader, textX, topY);
 
     ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.95 * alpha).toFixed(3)})`;
     ctx.fillText(timeStr, textX, topY + 18);
 
     const distY = flipY ? elbowY + 46 : elbowY + 15;
-    ctx.font = '400 10.5px "Noto Sans JP", ui-monospace, monospace';
+    ctx.font = '400 10px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.78 * alpha).toFixed(3)})`;
-    ctx.fillText(`光の進んだ距離：${distStr}`, textX, distY);
+    ctx.fillText(t.rippleTelemetryDist(distStr), textX, distY);
 
     ctx.restore();
   }
 
   // ==================================================
-  // 5. スカウター風・太陽テレメトリー描画（太陽タッチ時のみ表示）
+  // 6. スカウター風・太陽テレメトリー描画（太陽タッチ時のみ表示）
   // ==================================================
   function drawSolarScouter(sunX, sunY, solar, nowDate, nowPerf) {
     if (!sunHudOpen) return;
@@ -1408,29 +1594,31 @@
     const fadeOut = elapsed > 18500 ? Math.max(0, (20000 - elapsed) / 1500) : 1;
     const alpha = fadeIn * fadeOut;
 
+    const t = I18N[currentLang];
     const nextRise = getNextSunrise(nowDate, observer.lat, observer.lon);
-    const distKmStr = `約 ${Math.round(solar.distanceKm / 10000).toLocaleString('ja-JP')}万 km`;
     const lightMin = Math.floor(solar.lightTimeSec / 60);
     const lightSec = Math.round(solar.lightTimeSec % 60);
-    const lightTimeStr = `光で ${lightMin}分${String(lightSec).padStart(2, '0')}秒`;
 
-    let riseTimeStr = '極夜・白夜周期';
+    const distLabel = t.scouterDistLabel(lightMin, lightSec);
+    const distVal = t.scouterDistVal(solar.distanceKm);
+
+    let riseStr = t.polarCycle;
     let countdownStr = '--:--:--';
     if (nextRise) {
       const hh = String(nextRise.getHours()).padStart(2, '0');
       const mm = String(nextRise.getMinutes()).padStart(2, '0');
-      riseTimeStr = `${hh}:${mm} 頃`;
-      countdownStr = `あと ${formatCountdown(nextRise.getTime() - nowDate.getTime())}`;
+      riseStr = `${hh}:${mm}`;
+      countdownStr = t.scouterRiseVal(formatCountdown(nextRise.getTime() - nowDate.getTime()));
     }
 
-    const flipX = sunX > width - 270;
+    const flipX = sunX > width - 280;
     const flipY = sunY < 145;
     const dirX = flipX ? -1 : 1;
     const dirY = flipY ? 1 : -1;
 
     const elbowX = sunX + dirX * 26;
     const elbowY = sunY + dirY * 26;
-    const endX = elbowX + dirX * 195;
+    const endX = elbowX + dirX * 205;
 
     ctx.save();
 
@@ -1461,18 +1649,18 @@
     const textX = elbowX + dirX * 6;
     const topBaseY = flipY ? elbowY + 14 : elbowY - 38;
 
-    ctx.font = '400 10px "Noto Sans JP", ui-monospace, monospace';
+    ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
-    ctx.fillText(`太陽までの距離（${lightTimeStr}）`, textX, topBaseY);
+    ctx.fillText(distLabel, textX, topBaseY);
 
     ctx.font = '500 14px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.94 * alpha).toFixed(3)})`;
-    ctx.fillText(distKmStr, textX, topBaseY + 17);
+    ctx.fillText(distVal, textX, topBaseY + 17);
 
     const botBaseY = flipY ? elbowY + 46 : elbowY + 16;
-    ctx.font = '400 10px "Noto Sans JP", ui-monospace, monospace';
+    ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
-    ctx.fillText(`つぎの日の出（${riseTimeStr}）`, textX, botBaseY);
+    ctx.fillText(t.scouterRiseLabel(riseStr), textX, botBaseY);
 
     ctx.font = '500 14px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.94 * alpha).toFixed(3)})`;
@@ -1482,7 +1670,7 @@
   }
 
   // ==================================================
-  // 6. 夜間の太陽の「鼓動（ドックンドックン）」と「メラメラ」演算
+  // 7. 夜間の太陽の「鼓動」と「コロナのゆらぎ」演算
   // ==================================================
   function getNocturnalSolarPulse(nowPerf) {
     const tSec = nowPerf * 0.001;
@@ -1500,7 +1688,7 @@
   }
 
   // ==================================================
-  // 7. 波紋半径計算と描画ループ
+  // 8. 波紋半径計算と描画ループ
   // ==================================================
   function getRippleRadiusPx(rp, elapsedSec) {
     if (rp.isResonance) {
@@ -1639,7 +1827,7 @@
     ctx.lineTo(width, horizonY);
     ctx.stroke();
 
-    // 対数スケールの極小ティックのみ残し、常時テキストは非表示
+    // 対数スケールの極小ティック
     const fixedOriginX = Math.round(width * 0.5) + 0.5;
     const maxScaleSpan = Math.max(width, height) * 0.46;
 
