@@ -32,6 +32,7 @@
     display: block;
     cursor: crosshair;
     touch-action: none;
+    z-index: 1;
   }
 
   /* 展示モード時はINFO・言語切替および説明パネル以外を非表示 */
@@ -137,31 +138,33 @@
 
   /* ==================================================
      3. 説明パネル（INFO / タイトルから開閉）
+     ※完全不透明の漆黒にして背面の太陽の透過・チラつきを防止
      ================================================== */
   #caption-drawer {
     position: fixed;
     top: 62px;
     left: 28px;
-    z-index: 22;
+    z-index: 30;
     width: min(420px, calc(100vw - 56px));
     max-height: calc(100vh - 116px);
     overflow-y: auto;
     padding: 20px 22px 20px;
-    border-left: 1px solid rgba(242, 242, 238, 0.3);
-    border-top: 1px solid rgba(242, 242, 238, 0.14);
-    background: rgba(5, 5, 5, 0.92);
-    backdrop-filter: blur(12px);
+    border-left: 1px solid rgba(242, 242, 238, 0.32);
+    border-top: 1px solid rgba(242, 242, 238, 0.16);
+    border-right: 1px solid rgba(242, 242, 238, 0.10);
+    border-bottom: 1px solid rgba(242, 242, 238, 0.10);
+    background: #050505;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translate3d(0, -6px, 0);
     pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     -webkit-user-select: text;
     user-select: text;
   }
 
   #caption-drawer.open {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
     pointer-events: auto;
   }
 
@@ -170,13 +173,13 @@
     left: auto;
     right: 30px;
     bottom: 64px;
-    border-left: none;
-    border-right: 1px solid rgba(242, 242, 238, 0.3);
-    transform: translateY(6px);
+    border-left: 1px solid rgba(242, 242, 238, 0.10);
+    border-right: 1px solid rgba(242, 242, 238, 0.32);
+    transform: translate3d(0, 6px, 0);
   }
 
   #caption-drawer.from-info.open {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 
   .cap-head-row {
@@ -242,7 +245,7 @@
     margin-top: 14px;
     padding: 12px 14px;
     border-left: 1px solid rgba(242, 242, 238, 0.28);
-    background: rgba(242, 242, 238, 0.03);
+    background: #0B0B0B;
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans JP", sans-serif;
     font-weight: 400;
     font-size: 11.5px;
@@ -256,7 +259,7 @@
     padding: 12px 14px;
     border-top: 1px solid rgba(242, 242, 238, 0.12);
     border-bottom: 1px solid rgba(242, 242, 238, 0.12);
-    background: rgba(242, 242, 238, 0.02);
+    background: #090909;
   }
 
   .cap-scale-kicker {
@@ -409,29 +412,28 @@
     background: rgba(242, 242, 238, 0.88);
   }
 
-  /* 深く入り込むためのステートメント＆古典学術パネル */
+  /* 深く入り込むためのステートメント＆学術ノートパネル（完全不透明） */
   #archive-sheet {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 25;
+    z-index: 35;
     max-height: 82vh;
     overflow-y: auto;
-    background: rgba(5, 5, 5, 0.96);
-    border-top: 1px solid rgba(242, 242, 238, 0.22);
-    backdrop-filter: blur(14px);
+    background: #050505;
+    border-top: 1px solid rgba(242, 242, 238, 0.24);
     padding: 36px 6vw 48px;
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
     opacity: 0;
     pointer-events: none;
-    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
     -webkit-user-select: text;
     user-select: text;
   }
 
   #archive-sheet.open {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
     opacity: 1;
     pointer-events: auto;
   }
@@ -596,7 +598,7 @@
     letter-spacing: 0.16em;
     color: rgba(242, 242, 238, 0.55);
     text-align: right;
-    background: rgba(5, 5, 5, 0.9);
+    background: #050505;
     padding: 8px 10px;
     border: 1px solid rgba(242, 242, 238, 0.16);
   }
@@ -614,7 +616,7 @@
   }
 
   .hud-btn {
-    background: rgba(5, 5, 5, 0.95);
+    background: #050505;
     border: 1px solid rgba(242, 242, 238, 0.24);
     color: rgba(242, 242, 238, 0.72);
     font: inherit;
@@ -727,7 +729,7 @@
   <span>STATEMENT</span>
 </button>
 
-<!-- 深く入り込むためのステートメント＆古典学術パネル -->
+<!-- 深く入り込むためのステートメント＆学術ノートパネル -->
 <section id="archive-sheet" aria-hidden="true">
   <div class="sheet-inner">
     <div class="sheet-head">
@@ -779,7 +781,7 @@
       subtitle: 'YET THE SUN RISES',
       capBody: `The Earth and the Moon are as close as <strong>an eye and a contact lens</strong>.<br>
         Yet the cosmos is so vast that even the nearest star lies over four years away at light speed—too far for any visitor from elsewhere to reach us.<br>
-        It may never be seen by anyone. Still, you leave a trace. Someday it may reach someone else, who in turn releases a new ripple. <strong>Yet, the sun rises.</strong>`,
+        It may never be seen by anyone. Still, the act of leaving a trace remains—and someday it may reach someone else, who in turn releases a new ripple. <strong>Yet, the sun rises.</strong>`,
       capRippleNote: `<strong>A ripple is the distance light has traveled—which is time itself.</strong><br><br>
         Touch anywhere to release an expanding circle of light. Its radius represents how far a light signal travels through space.<br><br>
         Light moves at roughly 300,000 km per second. The wider the ripple grows, the more time has passed since your touch.<br><br>
@@ -800,7 +802,7 @@
       relocateDone: 'LOCATION SYNCED',
       relocateFallback: 'DEFAULT COORDINATES',
       sheetHeading: 'RE.RISE — YET THE SUN RISES',
-      statementLead: 'No one may ever see it. Still, you make something and leave it behind.',
+      statementLead: 'No one may ever see it. Still, you reach out and leave a trace.',
       statementHtml: `
         <p>
           Against the scale of the cosmos, even the Earth and the Moon sit as close as an eye and a contact lens.<br>
@@ -808,7 +810,7 @@
           The universe is too vast for anyone from afar to ever reach us.
         </p>
         <p>
-          To create—and to exist—is to send a signal into that silence without knowing who, if anyone, will ever receive it.
+          To exist—and to reach out—is the act itself: releasing a signal into the dark with no guarantee it will ever be received.
         </p>
         <p>
           When you touch the screen, a point of light appears and radiates outward.<br>
@@ -816,8 +818,8 @@
           Yet before it vanishes, the ripple of someone who arrives later may cross that spot—awakening your fading spark for a single instant, inspiring them to leave a new ripple of their own.
         </p>
         <p>
-          No names are kept. No guarantees exist.<br>
-          Still, we act. Still, we make.
+          No names are kept. Nothing is promised in return.<br>
+          Still, you release it.
         </p>
         <p class="statement-coda">
           Yet, the sun still rises.
@@ -834,9 +836,9 @@
           desc: 'Under the universe’s absolute speed limit of 299,792 km/s, distance and time become one. A signal crosses half the Earth in 0.067 seconds, reaches the Sun in 8 minutes 20 seconds, and takes 4.24 years to reach Proxima Centauri. The horizon’s logarithmic ticks compress these vast intervals onto a single line.'
         },
         {
-          num: '03 / THE ACT OF MAKING',
+          num: '03 / THE ACT ITSELF',
           title: 'Impermanent Traces & Asynchronous Resonance',
-          desc: 'Each touch leaves a luminous point that decays over four minutes. When a later visitor’s ripple intersects that trace, the past presence momentarily resonates without names or permanent archives—mirroring the very act of creating and placing a work into the world without knowing whom it will reach.'
+          desc: 'Each touch leaves a luminous point that decays over four minutes. When a later visitor’s ripple intersects that trace, the past presence momentarily resonates without names or permanent archives—embodying the sheer act of sending a signal into the world without knowing whom it will reach.'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME',
@@ -856,7 +858,7 @@
       subtitle: 'それでも日は昇る',
       capBody: `地球と月は、<strong>目とコンタクトレンズ</strong>くらいのちかさ。<br>
         けれど宇宙は広すぎて、いちばん近い隣の星でさえ光の速さで4年以上かかる。たとえ宇宙人がいても、ここまでは来られない。<br>
-        誰にも見られないかもしれない。それでも痕跡を置いておけば、いつか誰かに届き、その人がまた新しい波紋を残していく。<strong>それでも、日は昇る。</strong>`,
+        誰にも見られないかもしれない。それでも痕跡を放つ行為そのものが残り、いつか誰かに届き、その人がまた新しい波紋を残していく。<strong>それでも、日は昇る。</strong>`,
       capRippleNote: `<strong>波紋（はもん）は、光が進んだ距離。つまり時間だよ。</strong><br><br>
         画面をタッチすると、そこから円が広がります。<br>
         この波紋は、光の信号が進んだ距離を表しています。<br><br>
@@ -879,7 +881,7 @@
       relocateDone: '現在地にあわせました',
       relocateFallback: '基準地点を表示中',
       sheetHeading: 'RE.RISE — それでも日は昇る',
-      statementLead: '誰にも見られないかもしれない。それでも何かを作り、置いておく。',
+      statementLead: '誰にも見られないかもしれない。それでも、ただそこに痕跡を置いておく。',
       statementHtml: `
         <p>
           地球と月の距離でさえ、宇宙の物差しで見れば、目とコンタクトレンズほど近い。<br>
@@ -887,7 +889,7 @@
           宇宙は広すぎて、遠くの誰かがここへ辿り着くことはない。
         </p>
         <p>
-          生きることも、何かを作ることも、誰に届くか分からないまま暗闇へ信号を放つ行為に似ている。
+          生きることも、誰かに向けて手を伸ばすことも、届く保証のない暗闇へ信号を放つ「行為」そのものに似ている。
         </p>
         <p>
           画面に触れると、光のつぶが生まれ、波紋となって広がっていく。<br>
@@ -895,8 +897,8 @@
           けれど、消えかけるその瞬間に、後から来た誰かの波紋と重なり、一瞬だけ光り、その人がまた新しい波紋を残していくことがある。
         </p>
         <p>
-          名前も記録も残らない。届く保証もない。<br>
-          それでも、手を動かす。それでも、置いておく。
+          名前も記録も残らない。見返りもない。<br>
+          それでも、ただ放つ。
         </p>
         <p class="statement-coda">
           それでも、ただ日は昇る。
@@ -913,9 +915,9 @@
           desc: '秒速約30万キロメートル（299,792 km/s）という宇宙の絶対的な速度制限のもとでは、距離と時間は不可分に結びついています。地球の反対側（約2万キロ先）へはわずか0.067秒で届く光も、太陽までは約8分20秒、最も近い恒星プロキシマ・ケンタウリまでは約4.24年を要します。水平線の対数スケールは、この巨大な時空の隔たりを圧縮して示しています。'
         },
         {
-          num: '03 / THE ACT OF MAKING',
-          title: '消えていく痕跡と、届き続ける波紋',
-          desc: '鑑賞者が触れた場所には白い光点が留まり、約4分間かけてゆっくりと減衰して消えていきます。別の時間に訪れた誰かの波紋がその光点に触れた瞬間、過去の痕跡が一瞬だけ呼び覚まされて共鳴します。誰に届くか分からないまま何かを作り、世の中に置いておく行為そのものを映し出す構造です。'
+          num: '03 / THE ACT ITSELF',
+          title: '消えていく痕跡と、放ち続ける行為',
+          desc: '鑑賞者が触れた場所には白い光点が留まり、約4分間かけてゆっくりと減衰して消えていきます。別の時間に訪れた誰かの波紋がその光点に触れた瞬間、過去の痕跡が一瞬だけ呼び覚まされて共鳴します。誰に届くか分からないまま世界へ信号を放つ「行為そのもの」を映し出す構造です。'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME / 光の進んだ時間',
