@@ -969,9 +969,9 @@
       scaleT3: 'Nearest Star Beyond the Sun',
       scaleD3: 'Proxima Centauri',
       scaleNote: 'Spatial distance is mapped on a logarithmic scale.',
-      capTouchBox: `・<strong>Resonance of Past Traces</strong>: Each touch leaves a faint point of light that fades over four minutes. When a new ripple crosses an older trace, that vanishing memory resonates and briefly illuminates.<br>
-        ・<strong>Live Conflict Interference</strong>: When a military strike or armed conflict is detected globally, static interference briefly cuts across the horizon and <em>LIVE DATA</em> turns red for two minutes.<br>
-        ・<strong>Touching the Sun</strong>: Solar coordinates are calculated in real time from your latitude, longitude, and clock. Tap the Sun to reveal its live distance and countdown to sunrise.`,
+      capTouchBox: `・<strong>Real-Time Astronomical Sun</strong>: Not a looped animation—solar declination, hour angle, and atmospheric refraction are calculated in real time from your latitude, longitude, and clock. Tap the Sun to inspect its exact live altitude, azimuth, distance, and countdown to sunrise.<br>
+        ・<strong>Resonance of Past Traces</strong>: Each touch leaves a faint point of light that fades over four minutes. When a new ripple crosses an older trace, that vanishing memory resonates and briefly illuminates.<br>
+        ・<strong>Live Global Interference (GDELT)</strong>: Connected to the GDELT 2.0 real-time global event stream. When an armed strike or bombardment is reported worldwide, static interference cuts across the horizon and <em>LIVE DATA</em> turns red for two minutes.`,
       relocateIdle: 'USE CURRENT LOCATION',
       relocateLoading: 'LOCATING...',
       relocateDone: 'LOCATION SYNCED',
@@ -1003,8 +1003,8 @@
       theories: [
         {
           num: '01 / ASTRONOMY & TEMPORALITY',
-          title: 'Positional Astronomy & Continuous Present',
-          desc: 'The Sun on screen is not a looped animation. Its declination, hour angle, and atmospheric refraction are computed in real time from the observer’s coordinates and clock. Beneath the horizon at night, it pulses silently until dawn—an indifferent cosmic clock independent of human presence.'
+          title: 'Exact Positional Astronomy & Continuous Present',
+          desc: 'The Sun on screen is not an animation loop. Using Julian Day ephemeris equations, its declination, local hour angle, and atmospheric refraction are computed every frame from the observer’s exact latitude, longitude, and clock—projecting the true celestial geometry onto the horizon.'
         },
         {
           num: '02 / COSMOLOGY & LIGHT SPEED',
@@ -1012,9 +1012,9 @@
           desc: 'Under the universe’s absolute speed limit of 299,792 km/s, distance and time become one. A signal crosses half the Earth in 0.067 seconds, reaches the Sun in 8 minutes 20 seconds, and takes 4.24 years to reach Proxima Centauri. The horizon’s logarithmic ticks compress these vast intervals onto a single line.'
         },
         {
-          num: '03 / INTERFERENCE & CHOICE',
-          title: 'Impermanent Traces & Reality Interference',
-          desc: 'Each touch leaves a luminous point that decays over four minutes within this local space. Meanwhile, real-time global conflict events cut across the frame as raw static noise—reminding us that while we cannot control the world at large, choosing to place a signal remains ours.'
+          num: '03 / SOCIETY & REALITY INTERFERENCE',
+          title: 'Impermanent Traces & Global Reality (GDELT)',
+          desc: 'Each touch leaves a luminous point that decays over four minutes within this local space. Simultaneously, real-time global conflict events monitored via the GDELT 2.0 stream cut across the frame as raw static interference—confronting our serene isolation with the ongoing reality of the world.'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME',
@@ -1022,12 +1022,13 @@
       formatDist: (km) => km < 10000
         ? `~${Math.round(km).toLocaleString('en-US')} km`
         : `~${(km / 1e6).toFixed(2)}M km`,
+      scouterCoordsLabel: (elStr, azStr) => `REAL-TIME SOLAR COORDS (EL ${elStr} / AZ ${azStr})`,
       scouterDistLabel: (min, sec) => `SUN DISTANCE (${min}m ${String(sec).padStart(2, '0')}s by light)`,
       scouterDistVal: (km) => `~${(km / 1e6).toFixed(2)}M km`,
       scouterRiseLabel: (riseStr) => `NEXT SUNRISE (${riseStr})`,
       scouterRiseVal: (cd) => `IN ${cd}`,
       polarCycle: 'POLAR DAY / NIGHT',
-      ldStandby: 'MONITORING // NO NEW SIGNAL',
+      ldStandby: 'GDELT STREAM // MONITORING',
       ldEmpty: 'Awaiting live stream verification...'
     },
     ja: {
@@ -1052,9 +1053,9 @@
       scaleT3: '太陽以外で最も近い恒星まで',
       scaleD3: 'プロキシマ・ケンタウリ',
       scaleNote: '距離表現には対数スケールを使用',
-      capTouchBox: `・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
-        ・<strong>現実のノイズ干渉</strong>：世界のどこかで攻撃や軍事衝突の速報が検知されると、画面に白い走査線ノイズと砂嵐が走り、右上の <em>LIVE DATA</em> が2分間赤く点灯します。<br>
-        ・<strong>太陽にさわると</strong>：観測地点の緯度・経度と現在時刻から太陽の位置を計算しています。さわると、いまの太陽までのきょりと、つぎの日の出までの時間が見られます。`,
+      capTouchBox: `・<strong>リアルタイム天文学計算の太陽</strong>：録画映像ではなく、観測地点の緯度・経度と現在時刻から、実際の太陽の赤緯・時角・大気差を毎フレーム精密に計算して配置しています。太陽にさわると、現在の太陽高度・方位角・距離と、つぎの日の出までの時間が見られます。<br>
+        ・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
+        ・<strong>現実社会のノイズ干渉（GDELT）</strong>：世界のニュース・事象観測ストリーム（GDELT 2.0）と接続し、世界のどこかで空爆や軍事衝突が報じられると、画面に白い走査線ノイズと砂嵐が走り、右上の <em>LIVE DATA</em> が2分間赤く点灯します。`,
       relocateIdle: 'いまの場所にあわせる',
       relocateLoading: '取得中...',
       relocateDone: '現在地にあわせました',
@@ -1086,8 +1087,8 @@
       theories: [
         {
           num: '01 / ASTRONOMY & TEMPORALITY',
-          title: '位置天文学と「現在」の連続性',
-          desc: '画面の太陽は録画された映像ではなく、観測地点の緯度・経度と現在時刻から、太陽の赤緯・時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側で脈動しながら移動し、人間とは無関係な宇宙の時間を示しています。'
+          title: '位置天文学による厳密な太陽座標演算',
+          desc: '画面の太陽はアニメーション映像ではなく、現在時刻（ユリウス日）と観測地点の緯度・経度から、太陽の赤緯・地方時角・大気による光の屈折（大気差）をリアルタイムに算出して配置されています。夜間は地平線の裏側で脈動しながら移動し、実際の天体運行をそのまま投影しています。'
         },
         {
           num: '02 / COSMOLOGY & LIGHT SPEED',
@@ -1095,9 +1096,9 @@
           desc: '秒速約30万キロメートル（299,792 km/s）という宇宙の絶対的な速度制限のもとでは、距離と時間は不可分に結びついています。地球の反対側（約2万キロ先）へはわずか0.067秒で届く光も、太陽までは約8分20秒を要します。水平線の対数スケールは、この隔たりを圧縮して示しています。'
         },
         {
-          num: '03 / INTERFERENCE & CHOICE',
-          title: '消えていく痕跡と、現実のノイズ干渉',
-          desc: '鑑賞者が触れた場所には白い光点が留まり、この空間の記憶として約4分間で減衰します。同時に、現実世界で発生する軍事攻撃の速報が走るたび、静寂な画面に白い砂嵐のノイズが走ります。世界そのものは変えられなくても、自ら光を置く選択だけは手元に残されています。'
+          num: '03 / SOCIETY & REALITY INTERFERENCE',
+          title: '消えていく痕跡と、現実社会のノイズ干渉',
+          desc: '鑑賞者が触れた場所には白い光点が留まり、約4分間で減衰します。同時に、GDELT 2.0 リアルタイム観測ストリームを通じて世界の軍事攻撃・紛争報道が検知されるたび、静寂な画面に白い砂嵐のノイズが走ります。現代社会の現実と、それでも昇り続ける太陽を同一空間に突き合わせています。'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME / 光の進んだ時間',
@@ -1105,12 +1106,13 @@
       formatDist: (km) => km < 10000
         ? `約${Math.round(km).toLocaleString('ja-JP')} km`
         : `約${Math.round(km / 10000).toLocaleString('ja-JP')}万 km`,
+      scouterCoordsLabel: (elStr, azStr) => `現在太陽座標（高度 ${elStr} / 方位 ${azStr}）`,
       scouterDistLabel: (min, sec) => `太陽までの距離（光で ${min}分${String(sec).padStart(2, '0')}秒）`,
       scouterDistVal: (km) => `約 ${Math.round(km / 10000).toLocaleString('ja-JP')}万 km`,
       scouterRiseLabel: (riseStr) => `つぎの日の出（${riseStr} 頃）`,
       scouterRiseVal: (cd) => `あと ${cd}`,
       polarCycle: '極夜・白夜周期',
-      ldStandby: 'MONITORING // 観測中',
+      ldStandby: 'GDELT STREAM // 観測中',
       ldEmpty: 'リアルタイム観測ストリーム待機中...'
     }
   };
@@ -1285,8 +1287,7 @@
   }
 
   // ==================================================
-  // 2. 現実世界の紛争・軍事攻撃データ観測（LIVE DATA & ノイズ干渉）
-  //    ※ WebSocket等の遠隔人間同期は一切持たず、純粋な現実事象の1行観測のみ行う
+  // 2. GDELT 2.0 DOC API によるリアルタイム社会事象観測（LIVE DATA）
   // ==================================================
   const ALERT_DURATION_MS = 120000; // 赤色点灯時間：2分間
   const NOISE_BURST_MS = 2400; // 画面の砂嵐・走査線ノイズの持続時間
@@ -1427,7 +1428,6 @@
     }
   }
 
-  // 撮影・確認用の手動発火（NキーまたはHUDのNOISEボタン）
   function triggerManualNoiseTest() {
     const sample = latestLiveEvent || {
       url: 'https://www.gdeltproject.org/',
@@ -1916,8 +1916,8 @@
           ? `SIGNAL // ${regionLabel}`
           : `${isJa ? '緯度' : 'LAT'} ${activeBurstEvent.latStr}  ${isJa ? '経度' : 'LON'} ${activeBurstEvent.lonStr}`;
         const subLine = isJa
-          ? `紛争・攻撃事象検知 // ${regionLabel}`
-          : `CONFLICT INTERFERENCE // ${regionLabel}`;
+          ? `GDELT 事象検知 // ${regionLabel}`
+          : `GDELT INTERFERENCE // ${regionLabel}`;
 
         const marginX = Math.max(24, width * 0.035);
         const posY = Math.round(horizonY - 16);
@@ -2000,7 +2000,7 @@
   }
 
   // ==================================================
-  // 8. スカウター風・太陽テレメトリー描画（太陽タッチ時のみ表示）
+  // 8. スカウター風・太陽テレメトリー描画（太陽タッチ時のみ表示・天文学座標明示）
   // ==================================================
   function drawSolarScouter(sunX, sunY, solar, nowDate, nowPerf) {
     if (!sunHudOpen) return;
@@ -2019,6 +2019,11 @@
     const lightMin = Math.floor(solar.lightTimeSec / 60);
     const lightSec = Math.round(solar.lightTimeSec % 60);
 
+    const elSign = solar.apparentElevation >= 0 ? '+' : '';
+    const elStr = `${elSign}${solar.apparentElevation.toFixed(2)}°`;
+    const azStr = `${solar.azimuth.toFixed(1)}°`;
+    const coordsLabel = t.scouterCoordsLabel(elStr, azStr);
+
     const distLabel = t.scouterDistLabel(lightMin, lightSec);
     const distVal = t.scouterDistVal(solar.distanceKm);
 
@@ -2031,14 +2036,14 @@
       countdownStr = t.scouterRiseVal(formatCountdown(nextRise.getTime() - nowDate.getTime()));
     }
 
-    const flipX = sunX > width - 280;
-    const flipY = sunY < 145;
+    const flipX = sunX > width - 310;
+    const flipY = sunY < 165;
     const dirX = flipX ? -1 : 1;
     const dirY = flipY ? 1 : -1;
 
     const elbowX = sunX + dirX * 26;
     const elbowY = sunY + dirY * 26;
-    const endX = elbowX + dirX * 205;
+    const endX = elbowX + dirX * 235;
 
     ctx.save();
 
@@ -2067,17 +2072,24 @@
 
     ctx.textAlign = flipX ? 'right' : 'left';
     const textX = elbowX + dirX * 6;
-    const topBaseY = flipY ? elbowY + 14 : elbowY - 38;
+    const topBaseY = flipY ? elbowY + 14 : elbowY - 54;
 
+    // リアルタイム天文学演算による太陽高度・方位角
+    ctx.font = '500 9px ui-monospace, "Noto Sans JP", monospace';
+    ctx.fillStyle = `rgba(242, 242, 238, ${(0.82 * alpha).toFixed(3)})`;
+    ctx.fillText(coordsLabel, textX, topBaseY);
+
+    // 太陽までの距離
     ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
-    ctx.fillText(distLabel, textX, topBaseY);
+    ctx.fillText(distLabel, textX, topBaseY + 16);
 
     ctx.font = '500 14px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.94 * alpha).toFixed(3)})`;
-    ctx.fillText(distVal, textX, topBaseY + 17);
+    ctx.fillText(distVal, textX, topBaseY + 33);
 
-    const botBaseY = flipY ? elbowY + 46 : elbowY + 16;
+    // 次の日の出までのカウントダウン
+    const botBaseY = flipY ? elbowY + 62 : elbowY + 16;
     ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
     ctx.fillText(t.scouterRiseLabel(riseStr), textX, botBaseY);
