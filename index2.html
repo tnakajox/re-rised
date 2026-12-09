@@ -35,9 +35,8 @@
     z-index: 1;
   }
 
-  /* 展示モード時はINFO・言語切替および説明パネル以外を非表示 */
+  /* 展示モード時はINFO・言語切替・LIVE DATAおよび説明パネル以外を非表示 */
   body.exhibition-mode #caption-trigger,
-  body.exhibition-mode #live-data-wrap,
   body.exhibition-mode #archive-trigger,
   body.exhibition-mode #archive-sheet,
   body.exhibition-mode #hud {
@@ -227,7 +226,7 @@
     transition: color 0.2s ease;
   }
 
-  .ld-single-line:hover {
+  a.ld-single-line:hover {
     color: #FFFFFF;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1176,6 +1175,7 @@
   const AU_KM = 149597870.7; // 1天文単位 (km)
   const ANTIPODE_DIST_M = 20015086; // 地球反対側までの地表大圏距離 (m) -> 約0.067秒
   const PROXIMA_DIST_M = 4.2465 * 9.4607e15; // プロキシマ・ケンタウリ (m) -> 約4.24光年
+  const SCALE_SPAN_FACTOR = 0.29; // PCでも端まで一気に飲み込まない厳密対数スケール係数
 
   const LOG_MAX = Math.log10(1 + PROXIMA_DIST_M / 1000);
   function distToNormOffset(distMeters) {
@@ -1336,14 +1336,33 @@
     };
   }
 
-  function formatEventTime(seendateStr) {
-    if (!seendateStr || seendateStr.length < 13) {
-      const now = new Date();
-      return `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
+  function getLocalTzShort(dateObj) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(dateObj);
+      const tzPart = parts.find((p) => p.type === 'timeZoneName');
+      if (tzPart && tzPart.value) return tzPart.value;
+    } catch (_) {}
+    return 'LOCAL';
+  }
+
+  function formatEventTimeLocal(seendateStr) {
+    let d = new Date();
+    if (seendateStr && seendateStr.length >= 13) {
+      const yyyy = Number(seendateStr.slice(0, 4));
+      const mm = Number(seendateStr.slice(4, 6)) - 1;
+      const dd = Number(seendateStr.slice(6, 8));
+      const hh = Number(seendateStr.slice(9, 11));
+      const min = Number(seendateStr.slice(11, 13));
+      const ss = seendateStr.length >= 15 ? Number(seendateStr.slice(13, 15)) : 0;
+      const parsed = new Date(Date.UTC(yyyy, mm, dd, hh, min, ss));
+      if (!Number.isNaN(parsed.getTime())) {
+        d = parsed;
+      }
     }
-    const hh = seendateStr.slice(9, 11);
-    const mm = seendateStr.slice(11, 13);
-    return `${hh}:${mm} UTC`;
+    const localHH = String(d.getHours()).padStart(2, '0');
+    const localMM = String(d.getMinutes()).padStart(2, '0');
+    const tz = getLocalTzShort(d);
+    return `${localHH}:${localMM} ${tz}`;
   }
 
   function escapeHtml(str) {
@@ -1368,7 +1387,13 @@
     const coordStr = ev.latStr === 'GLOBAL' ? region : `${ev.latStr}, ${ev.lonStr}`;
 
     ldMeta.textContent = `${ev.timeLabel} — ${coordStr}`;
-    ldContent.innerHTML = `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="ld-single-line" title="${escapeHtml(title)}">${escapeHtml(title)} ↗︎</a>`;
+
+    // 展示モード時は外部サイトへの誤遷移を防ぐためリンク化しない
+    if (exhibitionMode) {
+      ldContent.innerHTML = `<div class="ld-single-line" title="${escapeHtml(title)}">${escapeHtml(title)}</div>`;
+    } else {
+      ldContent.innerHTML = `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="ld-single-line" title="${escapeHtml(title)}">${escapeHtml(title)} ↗︎</a>`;
+    }
   }
 
   function triggerConflictInterference(eventObj) {
@@ -1405,7 +1430,7 @@
             url: art.url,
             titleEn: art.title.trim(),
             titleJa: null,
-            timeLabel: formatEventTime(art.seendate),
+            timeLabel: formatEventTimeLocal(art.seendate),
             latStr: geo.latStr,
             lonStr: geo.lonStr,
             regionEn: geo.regionEn,
@@ -1432,7 +1457,7 @@
       url: 'https://www.gdeltproject.org/',
       titleEn: 'Airstrike and shelling reported in active conflict zone',
       titleJa: '紛争地域における空爆・砲撃の観測報告',
-      timeLabel: formatEventTime(''),
+      timeLabel: formatEventTimeLocal(''),
       latStr: '48.3794° N',
       lonStr: '31.1656° E',
       regionEn: 'CONFLICT ZONE',
@@ -1558,7 +1583,8 @@
   // ==================================================
   const MAX_TRACES = 100;
   const TRACE_LIFETIME_MS = 240000;
-  const RIPPLE_LIFETIME_MS = 9500;
+  // 太陽までの光到達時間（8分20秒 = 500秒）の 1/60 スケール（8.333秒）
+  const RIPPLE_LIFETIME_MS = 8333;
   const RESONANCE_FLASH_MS = 1800;
   const MAX_RIPPLES = 48;
   const MIN_TOUCH_INTERVAL_MS = 280;
@@ -1591,8 +1617,8 @@
   function createRipple(normX, normY, nowPerf, options = {}) {
     if (ripples.length >= MAX_RIPPLES) ripples.shift();
     const id = nextRippleId++;
-    const maxScaleSpan = Math.max(width, height) * 0.46;
-    const maxRadiusPx = options.isResonance ? Math.min(width, height) * 0.24 : maxScaleSpan;
+    const maxScaleSpan = Math.max(width, height) * SCALE_SPAN_FACTOR;
+    const maxRadiusPx = options.isResonance ? Math.min(width, height) * 0.18 : maxScaleSpan;
 
     if (!options.isResonance) {
       for (let i = 0; i < ripples.length; i++) {
@@ -1667,6 +1693,7 @@
       setLivePopoverOpen(false);
       document.body.classList.remove('show-hud');
     }
+    renderLatestLiveEvent();
   }
 
   function handleToggleCaption(source) {
@@ -1915,8 +1942,8 @@
           ? `SIGNAL // ${regionLabel}`
           : `${isJa ? '緯度' : 'LAT'} ${activeBurstEvent.latStr}  ${isJa ? '経度' : 'LON'} ${activeBurstEvent.lonStr}`;
         const subLine = isJa
-          ? `GDELT 事象検知 // ${regionLabel}`
-          : `GDELT INTERFERENCE // ${regionLabel}`;
+          ? `GDELT 事象検知 // ${regionLabel} (${activeBurstEvent.timeLabel})`
+          : `GDELT INTERFERENCE // ${regionLabel} (${activeBurstEvent.timeLabel})`;
 
         const marginX = Math.max(24, width * 0.035);
         const posY = Math.round(horizonY - 16);
@@ -2265,7 +2292,7 @@
 
     // 対数スケールの極小ティック
     const fixedOriginX = Math.round(width * 0.5) + 0.5;
-    const maxScaleSpan = Math.max(width, height) * 0.46;
+    const maxScaleSpan = Math.max(width, height) * SCALE_SPAN_FACTOR;
 
     ctx.strokeStyle = 'rgba(242, 242, 238, 0.24)';
     ctx.beginPath();
