@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050505">
 <title>RE.RISE — YET THE SUN RISES | NAKAJOX EXPERIMENT 009</title>
 <style>
-- {
+  * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -35,8 +35,9 @@
     z-index: 1;
   }
 
-  /* 展示モード時はINFO・言語切替・LIVE DATAおよび説明パネル以外を非表示 */
+  /* 展示モード時はINFO・言語切替および説明パネル以外を非表示 */
   body.exhibition-mode #caption-trigger,
+  body.exhibition-mode #live-data-wrap,
   body.exhibition-mode #archive-trigger,
   body.exhibition-mode #archive-sheet,
   body.exhibition-mode #hud {
@@ -44,7 +45,7 @@
   }
 
   /* ==================================================
-1. 左上：さりげないヘアライン・トリガー（タイトル）
+     1. 左上：さりげないヘアライン・トリガー（タイトル）
      ================================================== */
   #caption-trigger {
     position: fixed;
@@ -85,7 +86,7 @@
   }
 
   /* ==================================================
-2. 右上：● LIVE DATA インジケーター＆極小1行ポップアップ
+     2. 右上：● LIVE DATA インジケーター＆極小1行ポップアップ
      ================================================== */
   #live-data-wrap {
     position: fixed;
@@ -241,7 +242,7 @@
   }
 
   /* ==================================================
-3. 右下：LANG (EN / JA) & INFO ↗ テキストリンク
+     3. 右下：LANG (EN / JA) & INFO ↗ テキストリンク
      ================================================== */
   #bottom-right-nav {
     position: fixed;
@@ -293,7 +294,7 @@
   }
 
   /* ==================================================
-4. 説明パネル（INFO / タイトルから開閉）
+     4. 説明パネル（INFO / タイトルから開閉）
      ================================================== */
   #caption-drawer {
     position: fixed;
@@ -527,7 +528,7 @@
   }
 
   /* ==================================================
-5. 左下：ステートメント見出し（トリガー）
+     5. 左下：ステートメント見出し（トリガー）
      ================================================== */
   #archive-trigger {
     position: fixed;
@@ -969,7 +970,9 @@
       scaleT3: 'Nearest Star Beyond the Sun',
       scaleD3: 'Proxima Centauri',
       scaleNote: 'Spatial distance is mapped on a logarithmic scale.',
-       relocateIdle: 'USE CURRENT LOCATION',
+      capTouchBox: `・<strong>Resonance of Past Traces</strong>: Each touch leaves a faint point of light that fades over four minutes. When a new ripple crosses an older trace, that vanishing memory resonates and briefly illuminates.<br>
+        ・<strong>Touching the Sun</strong>: Solar coordinates are calculated in real time from your latitude, longitude, and clock. At night, the Sun pulses beneath the horizon awaiting dawn. Tap it to reveal its live coordinates, distance, and countdown to sunrise.`,
+      relocateIdle: 'USE CURRENT LOCATION',
       relocateLoading: 'LOCATING...',
       relocateDone: 'LOCATION SYNCED',
       relocateFallback: 'DEFAULT COORDINATES',
@@ -1050,7 +1053,9 @@
       scaleT3: '太陽以外で最も近い恒星まで',
       scaleD3: 'プロキシマ・ケンタウリ',
       scaleNote: '距離表現には対数スケールを使用',
-       relocateIdle: 'いまの場所にあわせる',
+      capTouchBox: `・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
+        ・<strong>太陽にさわると</strong>：観測地点の緯度・経度と現在時刻から太陽の位置を計算しています。夜中は地平線のしたで鼓動（こどう）しながら次の朝を待っています。さわると、いまの太陽の座標・距離と、つぎの日の出までの時間が見られます。`,
+      relocateIdle: 'いまの場所にあわせる',
       relocateLoading: '取得中...',
       relocateDone: '現在地にあわせました',
       relocateFallback: '基準地点を表示中',
