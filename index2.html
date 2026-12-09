@@ -44,7 +44,7 @@
   }
 
   /* ==================================================
-     1. 左上：さりげないヘアライン・トリガー（タイトル）
+1. 左上：さりげないヘアライン・トリガー（タイトル）
      ================================================== */
   #caption-trigger {
     position: fixed;
@@ -85,7 +85,7 @@
   }
 
   /* ==================================================
-     2. 右上：● LIVE DATA インジケーター＆極小1行ポップアップ
+2. 右上：● LIVE DATA インジケーター＆極小1行ポップアップ
      ================================================== */
   #live-data-wrap {
     position: fixed;
@@ -241,7 +241,7 @@
   }
 
   /* ==================================================
-     3. 右下：LANG (EN / JA) & INFO ↗ テキストリンク
+3. 右下：LANG (EN / JA) & INFO ↗ テキストリンク
      ================================================== */
   #bottom-right-nav {
     position: fixed;
@@ -293,7 +293,7 @@
   }
 
   /* ==================================================
-     4. 説明パネル（INFO / タイトルから開閉）
+4. 説明パネル（INFO / タイトルから開閉）
      ================================================== */
   #caption-drawer {
     position: fixed;
@@ -527,7 +527,7 @@
   }
 
   /* ==================================================
-     5. 左下：ステートメント見出し（トリガー）
+5. 左下：ステートメント見出し（トリガー）
      ================================================== */
   #archive-trigger {
     position: fixed;
@@ -1027,7 +1027,7 @@
       scouterRiseLabel: (riseStr) => `NEXT SUNRISE (${riseStr})`,
       scouterRiseVal: (cd) => `IN ${cd}`,
       polarCycle: 'POLAR DAY / NIGHT',
-      ldStandby: 'GDELT STREAM // MONITORING',
+      ldStandby: 'LIVE STREAM // MONITORING',
       ldEmpty: 'Awaiting live stream verification...'
     },
     ja: {
@@ -1110,7 +1110,7 @@
       scouterRiseLabel: (riseStr) => `つぎの日の出（${riseStr} 頃）`,
       scouterRiseVal: (cd) => `あと ${cd}`,
       polarCycle: '極夜・白夜周期',
-      ldStandby: 'GDELT STREAM // 観測中',
+      ldStandby: 'LIVE STREAM // 観測中',
       ldEmpty: 'リアルタイム観測ストリーム待機中...'
     }
   };
@@ -1175,7 +1175,7 @@
   const AU_KM = 149597870.7; // 1天文単位 (km)
   const ANTIPODE_DIST_M = 20015086; // 地球反対側までの地表大圏距離 (m) -> 約0.067秒
   const PROXIMA_DIST_M = 4.2465 * 9.4607e15; // プロキシマ・ケンタウリ (m) -> 約4.24光年
-  const SCALE_SPAN_FACTOR = 0.29; // PCでも端まで一気に飲み込まない厳密対数スケール係数
+  const SCALE_SPAN_FACTOR = 0.29;
 
   const LOG_MAX = Math.log10(1 + PROXIMA_DIST_M / 1000);
   function distToNormOffset(distMeters) {
@@ -1286,11 +1286,15 @@
   }
 
   // ==================================================
-  // 2. GDELT 2.0 DOC API によるリアルタイム社会事象観測（LIVE DATA）
+  // 2. リアルタイム社会事象観測（GDELT + キャッシュ + RSS自動フォールバック）
   // ==================================================
   const ALERT_DURATION_MS = 120000; // 赤色点灯時間：2分間
   const NOISE_BURST_MS = 2400; // 画面の砂嵐・走査線ノイズの持続時間
   const LOG_FLASH_MS = 4800; // 画面端に緯度・経度・事象が一瞬浮かぶ時間
+  const POLL_INTERVAL_MS = 300000; // 5分間隔（GDELT 429回避）
+
+  const LS_KEY_EVENT = 'rerise_live_latest_event_v1';
+  const LS_KEY_SEEN = 'rerise_live_seen_urls_v1';
 
   const liveDataWrap = document.getElementById('live-data-wrap');
   const liveDataTrigger = document.getElementById('live-data-trigger');
@@ -1304,6 +1308,31 @@
   let noiseStartedAt = -Infinity;
   let activeBurstEvent = null;
 
+  // 起動時にローカルキャッシュを復元（429時や初回起動直後の空白を防ぐ）
+  function loadCachedLiveState() {
+    try {
+      const savedSeen = JSON.parse(localStorage.getItem(LS_KEY_SEEN) || '[]');
+      if (Array.isArray(savedSeen)) {
+        seenArticleUrls = new Set(savedSeen.slice(-150));
+      }
+      const savedEvent = JSON.parse(localStorage.getItem(LS_KEY_EVENT) || 'null');
+      if (savedEvent && savedEvent.url && savedEvent.titleEn) {
+        latestLiveEvent = savedEvent;
+      }
+    } catch (_) {}
+  }
+
+  function saveCachedLiveState() {
+    try {
+      if (latestLiveEvent) {
+        localStorage.setItem(LS_KEY_EVENT, JSON.stringify(latestLiveEvent));
+      }
+      localStorage.setItem(LS_KEY_SEEN, JSON.stringify(Array.from(seenArticleUrls).slice(-150)));
+    } catch (_) {}
+  }
+
+  loadCachedLiveState();
+
   const REGION_COORDS = [
     { keys: ['ukraine', 'kyiv', 'kharkiv', 'odesa', 'donetsk', 'zaporizhzhia', 'ウクライナ', 'キーウ'], lat: 48.3794, lon: 31.1656, labelEn: 'UKRAINE', labelJa: 'ウクライナ' },
     { keys: ['gaza', 'israel', 'rafah', 'tel aviv', 'idf', 'ガザ', 'イスラエル'], lat: 31.5017, lon: 34.4668, labelEn: 'GAZA / ISRAEL', labelJa: 'ガザ / イスラエル' },
@@ -1315,6 +1344,21 @@
     { keys: ['russia', 'kursk', 'belgorod', 'ロシア'], lat: 51.7304, lon: 36.1926, labelEn: 'RUSSIA BORDER', labelJa: 'ロシア国境域' },
     { keys: ['iran', 'tehran', 'イラン'], lat: 35.6892, lon: 51.3890, labelEn: 'IRAN', labelJa: 'イラン' }
   ];
+
+  // フォールバックRSS用の厳密な軍事・紛争フィルタリング辞書
+  const CONFLICT_KEYWORDS = [
+    'airstrike', 'air strike', 'airstrikes',
+    'missile strike', 'missile attack', 'ballistic missile',
+    'artillery', 'shelling', 'shelled',
+    'drone strike', 'drone attack',
+    'bombardment', 'military strike', 'rocket attack',
+    'killed in strike', 'strikes hit'
+  ];
+
+  function matchConflictKeyword(text) {
+    const lower = (text || '').toLowerCase();
+    return CONFLICT_KEYWORDS.find((kw) => lower.includes(kw)) || null;
+  }
 
   function inferCoordsFromTitle(title) {
     const lower = (title || '').toLowerCase();
@@ -1345,6 +1389,14 @@
     return 'LOCAL';
   }
 
+  function formatDateLocal(dateObj) {
+    const d = (dateObj instanceof Date && !Number.isNaN(dateObj.getTime())) ? dateObj : new Date();
+    const localHH = String(d.getHours()).padStart(2, '0');
+    const localMM = String(d.getMinutes()).padStart(2, '0');
+    const tz = getLocalTzShort(d);
+    return `${localHH}:${localMM} ${tz}`;
+  }
+
   function formatEventTimeLocal(seendateStr) {
     let d = new Date();
     if (seendateStr && seendateStr.length >= 13) {
@@ -1359,10 +1411,7 @@
         d = parsed;
       }
     }
-    const localHH = String(d.getHours()).padStart(2, '0');
-    const localMM = String(d.getMinutes()).padStart(2, '0');
-    const tz = getLocalTzShort(d);
-    return `${localHH}:${localMM} ${tz}`;
+    return formatDateLocal(d);
   }
 
   function escapeHtml(str) {
@@ -1388,7 +1437,6 @@
 
     ldMeta.textContent = `${ev.timeLabel} — ${coordStr}`;
 
-    // 展示モード時は外部サイトへの誤遷移を防ぐためリンク化しない
     if (exhibitionMode) {
       ldContent.innerHTML = `<div class="ld-single-line" title="${escapeHtml(title)}">${escapeHtml(title)}</div>`;
     } else {
@@ -1409,46 +1457,115 @@
   const GDELT_QUERY = encodeURIComponent('("airstrike" OR "missile strike" OR "artillery fire" OR "shelling" OR "drone strike") sourcelang:english');
   const GDELT_ENDPOINT = `https://api.gdeltproject.org/api/v2/doc/doc?query=${GDELT_QUERY}&mode=ArtList&maxrecords=4&format=json&sort=DateDesc`;
 
-  async function pollGlobalConflictData(isInitial = false) {
-    try {
-      const res = await fetch(GDELT_ENDPOINT, { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      const articles = Array.isArray(data.articles) ? data.articles : [];
-      if (articles.length === 0) return;
+  // フォールバック用：Al Jazeera / BBC World の公開RSSをJSON経由で取得
+  const FALLBACK_FEEDS = [
+    {
+      name: 'Al Jazeera',
+      url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.aljazeera.com/xml/rss/all.xml')
+    },
+    {
+      name: 'BBC World',
+      url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('http://feeds.bbci.co.uk/news/world/rss.xml')
+    }
+  ];
 
-      let newestUnseen = null;
+  async function fetchFromFallbackFeeds() {
+    for (const feed of FALLBACK_FEEDS) {
+      try {
+        const res = await fetch(feed.url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items : [];
 
-      for (const art of articles) {
-        if (!art.url || !art.title) continue;
-        if (seenArticleUrls.has(art.url)) continue;
-        seenArticleUrls.add(art.url);
+        for (const item of items) {
+          const title = (item.title || '').trim();
+          const desc = (item.description || '').replace(/<[^>]*>/g, '');
+          const link = item.link || item.guid;
+          if (!title || !link) continue;
 
-        if (!newestUnseen) {
-          const geo = inferCoordsFromTitle(art.title);
-          newestUnseen = {
-            url: art.url,
-            titleEn: art.title.trim(),
+          // タイトルまたは本文冒頭から軍事・攻撃キーワードを厳密抽出
+          const matchedKw = matchConflictKeyword(`${title} ${desc}`);
+          if (!matchedKw) continue;
+
+          console.info(`[RE.RISE LIVE] Fallback (${feed.name}) matched ["${matchedKw}"]:`, title);
+
+          if (seenArticleUrls.has(link)) continue;
+          seenArticleUrls.add(link);
+
+          const geo = inferCoordsFromTitle(title);
+          const pubDate = item.pubDate ? new Date(item.pubDate.replace(' ', 'T') + 'Z') : new Date();
+
+          return {
+            url: link,
+            titleEn: title,
             titleJa: null,
-            timeLabel: formatEventTimeLocal(art.seendate),
+            timeLabel: formatDateLocal(pubDate),
             latStr: geo.latStr,
             lonStr: geo.lonStr,
             regionEn: geo.regionEn,
-            regionJa: geo.regionJa
+            regionJa: geo.regionJa,
+            source: `RSS:${feed.name}`
           };
         }
+      } catch (_) {
+        // 次のフィードへ
       }
+    }
+    return null;
+  }
 
-      if (newestUnseen) {
-        latestLiveEvent = newestUnseen;
-        renderLatestLiveEvent();
+  async function pollGlobalConflictData(isInitial = false) {
+    let newestUnseen = null;
+    let gdeltSucceeded = false;
 
-        if (!isInitial) {
-          triggerConflictInterference(newestUnseen);
+    // 1. まず GDELT 2.0 DOC API を試行
+    try {
+      const res = await fetch(GDELT_ENDPOINT, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        const articles = Array.isArray(data.articles) ? data.articles : [];
+        gdeltSucceeded = true;
+
+        for (const art of articles) {
+          if (!art.url || !art.title) continue;
+          if (seenArticleUrls.has(art.url)) continue;
+          seenArticleUrls.add(art.url);
+
+          if (!newestUnseen) {
+            const geo = inferCoordsFromTitle(art.title);
+            newestUnseen = {
+              url: art.url,
+              titleEn: art.title.trim(),
+              titleJa: null,
+              timeLabel: formatEventTimeLocal(art.seendate),
+              latStr: geo.latStr,
+              lonStr: geo.lonStr,
+              regionEn: geo.regionEn,
+              regionJa: geo.regionJa,
+              source: 'GDELT'
+            };
+            console.info('[RE.RISE LIVE] Source: GDELT ->', newestUnseen.titleEn);
+          }
         }
       }
     } catch (_) {
-      // オフライン・制限時は静寂を維持
+      // 429 や CORS ブロック時はフォールバックへ進む
+    }
+
+    // 2. GDELT が 429 等で失敗した場合のみ、代替RSSフィードからキーワード抽出
+    if (!gdeltSucceeded) {
+      console.info('[RE.RISE LIVE] GDELT unavailable (429/CORS), switching to fallback RSS filter...');
+      newestUnseen = await fetchFromFallbackFeeds();
+    }
+
+    if (newestUnseen) {
+      latestLiveEvent = newestUnseen;
+      saveCachedLiveState();
+      renderLatestLiveEvent();
+
+      if (!isInitial) {
+        triggerConflictInterference(newestUnseen);
+      }
     }
   }
 
@@ -1467,7 +1584,7 @@
   }
 
   pollGlobalConflictData(true);
-  setInterval(() => pollGlobalConflictData(false), 90000);
+  setInterval(() => pollGlobalConflictData(false), POLL_INTERVAL_MS);
 
   applyLanguage(currentLang);
 
@@ -1583,7 +1700,6 @@
   // ==================================================
   const MAX_TRACES = 100;
   const TRACE_LIFETIME_MS = 240000;
-  // 太陽までの光到達時間（8分20秒 = 500秒）の 1/60 スケール（8.333秒）
   const RIPPLE_LIFETIME_MS = 8333;
   const RESONANCE_FLASH_MS = 1800;
   const MAX_RIPPLES = 48;
@@ -1942,8 +2058,8 @@
           ? `SIGNAL // ${regionLabel}`
           : `${isJa ? '緯度' : 'LAT'} ${activeBurstEvent.latStr}  ${isJa ? '経度' : 'LON'} ${activeBurstEvent.lonStr}`;
         const subLine = isJa
-          ? `GDELT 事象検知 // ${regionLabel} (${activeBurstEvent.timeLabel})`
-          : `GDELT INTERFERENCE // ${regionLabel} (${activeBurstEvent.timeLabel})`;
+          ? `事象検知 // ${regionLabel} (${activeBurstEvent.timeLabel})`
+          : `INTERFERENCE // ${regionLabel} (${activeBurstEvent.timeLabel})`;
 
         const marginX = Math.max(24, width * 0.035);
         const posY = Math.round(horizonY - 16);
@@ -2100,12 +2216,10 @@
     const textX = elbowX + dirX * 6;
     const topBaseY = flipY ? elbowY + 14 : elbowY - 54;
 
-    // リアルタイム天文学演算による太陽高度・方位角
     ctx.font = '500 9px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.82 * alpha).toFixed(3)})`;
     ctx.fillText(coordsLabel, textX, topBaseY);
 
-    // 太陽までの距離
     ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
     ctx.fillText(distLabel, textX, topBaseY + 16);
@@ -2114,7 +2228,6 @@
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.94 * alpha).toFixed(3)})`;
     ctx.fillText(distVal, textX, topBaseY + 33);
 
-    // 次の日の出までのカウントダウン
     const botBaseY = flipY ? elbowY + 62 : elbowY + 16;
     ctx.font = '400 9.5px ui-monospace, "Noto Sans JP", monospace';
     ctx.fillStyle = `rgba(242, 242, 238, ${(0.62 * alpha).toFixed(3)})`;
