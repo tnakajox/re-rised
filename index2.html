@@ -43,10 +43,6 @@
     display: none !important;
   }
 
-  body.exhibition-mode #live-data-wrap {
-    bottom: 24px;
-  }
-
   /* ==================================================
      1. 左上：さりげないヘアライン・トリガー（タイトル）
      ================================================== */
@@ -89,23 +85,23 @@
   }
 
   /* ==================================================
-     2. 左下：● LIVE DATA インジケーター＆アコーディオン
+     2. 右上：● LIVE DATA インジケーター＆極小1行ポップアップ
      ================================================== */
   #live-data-wrap {
     position: fixed;
-    left: 28px;
-    bottom: 56px;
+    top: 24px;
+    right: 28px;
     z-index: 26;
     display: flex;
-    flex-direction: column-reverse;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: flex-end;
     gap: 10px;
   }
 
   #live-data-trigger {
     background: none;
     border: none;
-    padding: 6px 4px;
+    padding: 8px 4px;
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -140,7 +136,7 @@
   }
 
   #live-data-wrap.alert #live-data-trigger {
-    color: rgba(242, 242, 238, 0.88);
+    color: rgba(242, 242, 238, 0.9);
   }
 
   @keyframes liveBreathe {
@@ -153,105 +149,95 @@
     50% { opacity: 1; transform: scale(1.15); }
   }
 
-  #live-data-accordion {
+  #live-data-popover {
     width: min(360px, calc(100vw - 56px));
     background: #050505;
-    border-left: 1px solid rgba(242, 242, 238, 0.32);
+    border-right: 1px solid rgba(242, 242, 238, 0.32);
     border-top: 1px solid rgba(242, 242, 238, 0.14);
-    border-right: 1px solid rgba(242, 242, 238, 0.10);
+    border-left: 1px solid rgba(242, 242, 238, 0.10);
     border-bottom: 1px solid rgba(242, 242, 238, 0.10);
-    padding: 0 16px;
-    max-height: 0;
+    padding: 14px 16px;
     opacity: 0;
-    overflow: hidden;
+    transform: translate3d(0, -6px, 0);
     pointer-events: none;
-    transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, padding 0.3s ease;
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     -webkit-user-select: text;
     user-select: text;
   }
 
-  #live-data-accordion.open {
-    max-height: 340px;
+  #live-data-popover.open {
     opacity: 1;
-    padding: 14px 16px;
+    transform: translate3d(0, 0, 0);
     pointer-events: auto;
   }
 
-  #live-data-wrap.alert #live-data-accordion {
-    border-left-color: #D93829;
+  #live-data-wrap.alert #live-data-popover {
+    border-right-color: #D93829;
   }
 
   .ld-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 8.5px;
-    letter-spacing: 0.18em;
-    color: rgba(242, 242, 238, 0.5);
+    gap: 12px;
     padding-bottom: 8px;
     border-bottom: 1px solid rgba(242, 242, 238, 0.12);
-  }
-
-  .ld-status-tag {
-    color: rgba(242, 242, 238, 0.72);
-  }
-
-  #live-data-wrap.alert .ld-status-tag {
-    color: #E55345;
-  }
-
-  .ld-list {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-
-  .ld-item {
-    border-bottom: 1px solid rgba(242, 242, 238, 0.08);
-    padding-bottom: 9px;
-  }
-
-  .ld-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
   }
 
   .ld-meta {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 8.5px;
-    letter-spacing: 0.12em;
-    color: rgba(242, 242, 238, 0.46);
-    margin-bottom: 4px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 242, 238, 0.48);
   }
 
-  .ld-link {
-    display: inline-block;
+  #live-data-wrap.alert .ld-meta {
+    color: rgba(229, 83, 69, 0.9);
+  }
+
+  .ld-close-btn {
+    background: none;
+    border: none;
+    color: rgba(242, 242, 238, 0.48);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+    padding: 2px 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+  }
+
+  .ld-close-btn:hover {
+    color: #F2F2EE;
+  }
+
+  .ld-single-line {
+    margin-top: 10px;
+    display: block;
     font-size: 11.5px;
-    line-height: 1.65;
+    line-height: 1.6;
     letter-spacing: 0.02em;
     color: rgba(242, 242, 238, 0.9);
     text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition: color 0.2s ease;
   }
 
-  .ld-link:hover {
+  .ld-single-line:hover {
     color: #FFFFFF;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
-  .ld-foot {
+  .ld-empty-text {
     margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(242, 242, 238, 0.1);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 8px;
-    letter-spacing: 0.14em;
-    color: rgba(242, 242, 238, 0.38);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    color: rgba(242, 242, 238, 0.48);
   }
 
   /* ==================================================
@@ -545,7 +531,7 @@
      ================================================== */
   #archive-trigger {
     position: fixed;
-    bottom: 22px;
+    bottom: 24px;
     left: 28px;
     z-index: 20;
     background: none;
@@ -753,10 +739,10 @@
     color: #F2F2EE;
   }
 
-  /* 設営用ステータス（Iキーまたは右上ホバーで切替） */
+  /* 設営用ステータス（Iキーまたは右上ホバーで切替・LIVE DATAの下に配置） */
   #hud {
     position: fixed;
-    top: 24px;
+    top: 64px;
     right: 28px;
     z-index: 18;
     pointer-events: none;
@@ -818,7 +804,7 @@
       bottom: 60px;
     }
     #live-data-wrap {
-      left: 22px;
+      right: 22px;
     }
   }
 </style>
@@ -833,19 +819,18 @@
   <span>009 / RE.RISE</span>
 </button>
 
-<!-- 左下：● LIVE DATA（紛争・軍事観測ログ） -->
+<!-- 右上：● LIVE DATA（紛争・軍事観測ログ・1行ポップアップ） -->
 <div id="live-data-wrap">
-  <button type="button" id="live-data-trigger" aria-expanded="false" aria-controls="live-data-accordion">
+  <button type="button" id="live-data-trigger" aria-expanded="false" aria-controls="live-data-popover">
     <span class="live-dot" id="live-dot"></span>
     <span>LIVE DATA</span>
   </button>
-  <div id="live-data-accordion" aria-hidden="true">
+  <div id="live-data-popover" aria-hidden="true">
     <div class="ld-head">
-      <span>GLOBAL CONFLICT MONITOR</span>
-      <span class="ld-status-tag" id="ld-status-tag">STANDBY</span>
+      <span class="ld-meta" id="ld-meta">STANDBY</span>
+      <button type="button" class="ld-close-btn" id="btn-close-live" aria-label="Close">CLOSE ×</button>
     </div>
-    <div class="ld-list" id="ld-list"></div>
-    <div class="ld-foot" id="ld-foot">SOURCE: GDELT REAL-TIME EVENT STREAM</div>
+    <div id="ld-content"></div>
   </div>
 </div>
 
@@ -1042,8 +1027,7 @@
       scouterRiseLabel: (riseStr) => `NEXT SUNRISE (${riseStr})`,
       scouterRiseVal: (cd) => `IN ${cd}`,
       polarCycle: 'POLAR DAY / NIGHT',
-      ldMonitoring: 'MONITORING',
-      ldDetected: 'SIGNAL DETECTED',
+      ldStandby: 'MONITORING // NO NEW SIGNAL',
       ldEmpty: 'Awaiting live stream verification...'
     },
     ja: {
@@ -1069,7 +1053,7 @@
       scaleD3: 'プロキシマ・ケンタウリ',
       scaleNote: '距離表現には対数スケールを使用',
       capTouchBox: `・<strong>光のつぶの共鳴</strong>：タッチした場所には小さな光のつぶが残ります。まえに誰かがさわった場所に波紋がとどくと、過去のつぶが一瞬だけ共鳴して光ります。<br>
-        ・<strong>現実のノイズ干渉</strong>：世界のどこかで攻撃や軍事衝突の速報が検知されると、画面に白い走査線ノイズと砂嵐が走り、左下の <em>LIVE DATA</em> が2分間赤く点灯します。<br>
+        ・<strong>現実のノイズ干渉</strong>：世界のどこかで攻撃や軍事衝突の速報が検知されると、画面に白い走査線ノイズと砂嵐が走り、右上の <em>LIVE DATA</em> が2分間赤く点灯します。<br>
         ・<strong>太陽にさわると</strong>：観測地点の緯度・経度と現在時刻から太陽の位置を計算しています。さわると、いまの太陽までのきょりと、つぎの日の出までの時間が見られます。`,
       relocateIdle: 'いまの場所にあわせる',
       relocateLoading: '取得中...',
@@ -1126,8 +1110,7 @@
       scouterRiseLabel: (riseStr) => `つぎの日の出（${riseStr} 頃）`,
       scouterRiseVal: (cd) => `あと ${cd}`,
       polarCycle: '極夜・白夜周期',
-      ldMonitoring: '観測中',
-      ldDetected: '信号検知',
+      ldStandby: 'MONITORING // 観測中',
       ldEmpty: 'リアルタイム観測ストリーム待機中...'
     }
   };
@@ -1180,7 +1163,7 @@
       </article>
     `).join('');
 
-    renderLiveEventsList();
+    renderLatestLiveEvent();
   }
 
   // ==================================================
@@ -1303,7 +1286,7 @@
 
   // ==================================================
   // 2. 現実世界の紛争・軍事攻撃データ観測（LIVE DATA & ノイズ干渉）
-  //    ※ WebSocket等の遠隔人間同期は一切持たず、純粋な現実事象の観測のみ行う
+  //    ※ WebSocket等の遠隔人間同期は一切持たず、純粋な現実事象の1行観測のみ行う
   // ==================================================
   const ALERT_DURATION_MS = 120000; // 赤色点灯時間：2分間
   const NOISE_BURST_MS = 2400; // 画面の砂嵐・走査線ノイズの持続時間
@@ -1311,17 +1294,16 @@
 
   const liveDataWrap = document.getElementById('live-data-wrap');
   const liveDataTrigger = document.getElementById('live-data-trigger');
-  const liveDataAccordion = document.getElementById('live-data-accordion');
-  const ldStatusTag = document.getElementById('ld-status-tag');
-  const ldList = document.getElementById('ld-list');
+  const liveDataPopover = document.getElementById('live-data-popover');
+  const ldMeta = document.getElementById('ld-meta');
+  const ldContent = document.getElementById('ld-content');
 
-  let liveEvents = [];
+  let latestLiveEvent = null;
   let seenArticleUrls = new Set();
   let alertUntilPerf = -Infinity;
   let noiseStartedAt = -Infinity;
   let activeBurstEvent = null;
 
-  // 既知の紛争地域の代表座標マッピング（記事タイトルに地名が含まれる場合）
   const REGION_COORDS = [
     { keys: ['ukraine', 'kyiv', 'kharkiv', 'odesa', 'donetsk', 'zaporizhzhia', 'ウクライナ', 'キーウ'], lat: 48.3794, lon: 31.1656, labelEn: 'UKRAINE', labelJa: 'ウクライナ' },
     { keys: ['gaza', 'israel', 'rafah', 'tel aviv', 'idf', 'ガザ', 'イスラエル'], lat: 31.5017, lon: 34.4668, labelEn: 'GAZA / ISRAEL', labelJa: 'ガザ / イスラエル' },
@@ -1357,35 +1339,11 @@
   function formatEventTime(seendateStr) {
     if (!seendateStr || seendateStr.length < 13) {
       const now = new Date();
-      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} UTC`;
+      return `${String(now.getUTCHours()).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')} UTC`;
     }
     const hh = seendateStr.slice(9, 11);
     const mm = seendateStr.slice(11, 13);
     return `${hh}:${mm} UTC`;
-  }
-
-  function renderLiveEventsList() {
-    const t = I18N[currentLang];
-    const isAlert = performance.now() < alertUntilPerf;
-    ldStatusTag.textContent = isAlert ? t.ldDetected : t.ldMonitoring;
-
-    if (liveEvents.length === 0) {
-      ldList.innerHTML = `<div class="ld-meta">${t.ldEmpty}</div>`;
-      return;
-    }
-
-    ldList.innerHTML = liveEvents.slice(0, 5).map((ev) => {
-      const title = currentLang === 'ja' && ev.titleJa ? ev.titleJa : ev.titleEn;
-      const coordText = ev.latStr === 'GLOBAL'
-        ? (currentLang === 'ja' ? ev.regionJa : ev.regionEn)
-        : `${ev.latStr}, ${ev.lonStr} // ${currentLang === 'ja' ? ev.regionJa : ev.regionEn}`;
-      return `
-        <div class="ld-item">
-          <div class="ld-meta">${ev.timeLabel} — ${coordText}</div>
-          <a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="ld-link">${escapeHtml(title)} ↗︎</a>
-        </div>
-      `;
-    }).join('');
   }
 
   function escapeHtml(str) {
@@ -1396,18 +1354,35 @@
       .replace(/"/g, '&quot;');
   }
 
+  function renderLatestLiveEvent() {
+    const t = I18N[currentLang];
+    if (!latestLiveEvent) {
+      ldMeta.textContent = t.ldStandby;
+      ldContent.innerHTML = `<div class="ld-empty-text">${t.ldEmpty}</div>`;
+      return;
+    }
+
+    const ev = latestLiveEvent;
+    const region = currentLang === 'ja' ? ev.regionJa : ev.regionEn;
+    const title = currentLang === 'ja' && ev.titleJa ? ev.titleJa : ev.titleEn;
+    const coordStr = ev.latStr === 'GLOBAL' ? region : `${ev.latStr}, ${ev.lonStr}`;
+
+    ldMeta.textContent = `${ev.timeLabel} — ${coordStr}`;
+    ldContent.innerHTML = `<a href="${ev.url}" target="_blank" rel="noopener noreferrer" class="ld-single-line" title="${escapeHtml(title)}">${escapeHtml(title)} ↗︎</a>`;
+  }
+
   function triggerConflictInterference(eventObj) {
     const nowPerf = performance.now();
     noiseStartedAt = nowPerf;
     alertUntilPerf = nowPerf + ALERT_DURATION_MS;
     activeBurstEvent = eventObj;
+    latestLiveEvent = eventObj;
     liveDataWrap.classList.add('alert');
-    renderLiveEventsList();
+    renderLatestLiveEvent();
   }
 
-  // GDELT 2.0 Doc API から実際の紛争・攻撃報道を定期観測（認証不要）
   const GDELT_QUERY = encodeURIComponent('(airstrike OR missile strike OR bombardment OR artillery attack) sourcelang:english');
-  const GDELT_ENDPOINT = `https://api.gdeltproject.org/api/v2/doc/doc?query=${GDELT_QUERY}&mode=ArtList&maxrecords=6&format=json&sort=DateDesc`;
+  const GDELT_ENDPOINT = `https://api.gdeltproject.org/api/v2/doc/doc?query=${GDELT_QUERY}&mode=ArtList&maxrecords=4&format=json&sort=DateDesc`;
 
   async function pollGlobalConflictData(isInitial = false) {
     try {
@@ -1424,36 +1399,37 @@
         if (seenArticleUrls.has(art.url)) continue;
         seenArticleUrls.add(art.url);
 
-        const geo = inferCoordsFromTitle(art.title);
-        const ev = {
-          url: art.url,
-          titleEn: art.title.trim(),
-          titleJa: null,
-          timeLabel: formatEventTime(art.seendate),
-          latStr: geo.latStr,
-          lonStr: geo.lonStr,
-          regionEn: geo.regionEn,
-          regionJa: geo.regionJa
-        };
-        liveEvents.unshift(ev);
-        if (!newestUnseen) newestUnseen = ev;
+        if (!newestUnseen) {
+          const geo = inferCoordsFromTitle(art.title);
+          newestUnseen = {
+            url: art.url,
+            titleEn: art.title.trim(),
+            titleJa: null,
+            timeLabel: formatEventTime(art.seendate),
+            latStr: geo.latStr,
+            lonStr: geo.lonStr,
+            regionEn: geo.regionEn,
+            regionJa: geo.regionJa
+          };
+        }
       }
 
-      if (liveEvents.length > 12) liveEvents.length = 12;
-      renderLiveEventsList();
+      if (newestUnseen) {
+        latestLiveEvent = newestUnseen;
+        renderLatestLiveEvent();
 
-      // 2回目以降のポーリングで新しい事象を検知した瞬間、砂嵐ノイズと赤色警告を発火
-      if (!isInitial && newestUnseen) {
-        triggerConflictInterference(newestUnseen);
+        if (!isInitial) {
+          triggerConflictInterference(newestUnseen);
+        }
       }
     } catch (_) {
-      // オフライン・制限時は静寂を維持（架空データは生成しない）
+      // オフライン・制限時は静寂を維持
     }
   }
 
   // 撮影・確認用の手動発火（NキーまたはHUDのNOISEボタン）
   function triggerManualNoiseTest() {
-    const sample = liveEvents[0] || {
+    const sample = latestLiveEvent || {
       url: 'https://www.gdeltproject.org/',
       titleEn: 'Airstrike and shelling reported in active conflict zone',
       titleJa: '紛争地域における空爆・砲撃の観測報告',
@@ -1463,13 +1439,9 @@
       regionEn: 'CONFLICT ZONE',
       regionJa: '紛争観測域'
     };
-    if (liveEvents.length === 0) {
-      liveEvents.unshift(sample);
-    }
     triggerConflictInterference(sample);
   }
 
-  // 初回ロード時に直近ログを静かに格納し、以降90秒ごとに新規事象を監視
   pollGlobalConflictData(true);
   setInterval(() => pollGlobalConflictData(false), 90000);
 
@@ -1664,10 +1636,10 @@
   const archiveTrigger = document.getElementById('archive-trigger');
   const archiveSheet = document.getElementById('archive-sheet');
 
-  function setLiveAccordionOpen(open) {
-    liveDataAccordion.classList.toggle('open', open);
+  function setLivePopoverOpen(open) {
+    liveDataPopover.classList.toggle('open', open);
     liveDataTrigger.setAttribute('aria-expanded', String(open));
-    liveDataAccordion.setAttribute('aria-hidden', String(!open));
+    liveDataPopover.setAttribute('aria-hidden', String(!open));
   }
 
   function setDrawerOpen(open, source = 'title') {
@@ -1693,7 +1665,7 @@
     if (exhibitionMode) {
       setDrawerOpen(false);
       setSheetOpen(false);
-      setLiveAccordionOpen(false);
+      setLivePopoverOpen(false);
       document.body.classList.remove('show-hud');
     }
   }
@@ -1707,7 +1679,7 @@
       const next = !(isCurrentlyOpen && isSameSource);
       if (next) {
         setSheetOpen(false);
-        setLiveAccordionOpen(false);
+        setLivePopoverOpen(false);
       }
       setDrawerOpen(next, source);
     };
@@ -1723,14 +1695,18 @@
   liveDataTrigger.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const next = !liveDataAccordion.classList.contains('open');
+    const next = !liveDataPopover.classList.contains('open');
     if (next) {
       setDrawerOpen(false);
       setSheetOpen(false);
     }
-    setLiveAccordionOpen(next);
+    setLivePopoverOpen(next);
   });
-  liveDataAccordion.addEventListener('pointerdown', (e) => e.stopPropagation());
+  liveDataPopover.addEventListener('pointerdown', (e) => e.stopPropagation());
+  document.getElementById('btn-close-live').addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLivePopoverOpen(false);
+  });
 
   langTrigger.addEventListener('pointerdown', (e) => e.stopPropagation());
   langTrigger.addEventListener('click', toggleLang);
@@ -1753,7 +1729,7 @@
     const next = !archiveSheet.classList.contains('open');
     if (next) {
       setDrawerOpen(false);
-      setLiveAccordionOpen(false);
+      setLivePopoverOpen(false);
     }
     setSheetOpen(next);
   });
@@ -1775,8 +1751,8 @@
     if (e.button !== undefined && e.button !== 0) return;
     const nowPerf = performance.now();
 
-    if (liveDataAccordion.classList.contains('open')) {
-      setLiveAccordionOpen(false);
+    if (liveDataPopover.classList.contains('open')) {
+      setLivePopoverOpen(false);
       return;
     }
 
@@ -1857,8 +1833,8 @@
         document.body.classList.toggle('show-hud');
       }
     } else if (e.key === 'Escape') {
-      if (liveDataAccordion.classList.contains('open')) {
-        setLiveAccordionOpen(false);
+      if (liveDataPopover.classList.contains('open')) {
+        setLivePopoverOpen(false);
       } else if (captionDrawer.classList.contains('open')) {
         setDrawerOpen(false);
       } else if (exhibitionMode) {
@@ -1877,27 +1853,22 @@
     const elapsed = nowPerf - noiseStartedAt;
     if (elapsed < 0 || elapsed > LOG_FLASH_MS) return;
 
-    // 1. アナログ砂嵐＆白い走査線ノイズ（最初の2.4秒間、断続的に走る）
     if (elapsed <= NOISE_BURST_MS) {
       const progress = elapsed / NOISE_BURST_MS;
-      // 突発的なバースト波形（最初が強く、断続的に途切れながら減衰）
       const gate = Math.sin(elapsed * 0.045) > -0.35 ? 1 : 0.15;
       const intensity = Math.pow(1 - progress, 1.35) * gate;
 
       if (intensity > 0.03) {
         ctx.save();
 
-        // 画面一瞬の微弱フラッシュ（最初の120msのみ）
         if (elapsed < 120) {
           const flashAlpha = (1 - elapsed / 120) * 0.12;
           ctx.fillStyle = `rgba(242, 242, 238, ${flashAlpha.toFixed(4)})`;
           ctx.fillRect(0, 0, width, height);
         }
 
-        // 白い水平走査線（亀裂ライン）
         const lineCount = Math.floor(6 + intensity * 24);
         for (let i = 0; i < lineCount; i++) {
-          // 水平線付近に集中させつつ画面全体にも飛ばす
           const nearHorizon = Math.random() < 0.65;
           const ly = nearHorizon
             ? horizonY + (Math.random() - 0.5) * (height * 0.28)
@@ -1911,7 +1882,6 @@
           ctx.fillRect(lx, ly, lw, lh);
         }
 
-        // テレビの砂嵐（スノーノイズ粒子・帯域）
         const bandY = horizonY + (Math.random() - 0.5) * 90;
         const bandH = 18 + Math.random() * 54;
         const snowDots = Math.floor(180 + intensity * 650);
@@ -1931,7 +1901,6 @@
       }
     }
 
-    // 2. 画面端（右端または左端）に一瞬だけ走る冷徹な座標・事象ログ
     if (activeBurstEvent && elapsed <= LOG_FLASH_MS) {
       const fadeIn = Math.min(1, elapsed / 140);
       const fadeOut = elapsed > LOG_FLASH_MS - 900
@@ -2153,10 +2122,9 @@
   let lastHudUpdate = 0;
 
   function render(nowPerf) {
-    // 2分間の赤色警告タイマーの自動解除判定
     if (liveDataWrap.classList.contains('alert') && nowPerf >= alertUntilPerf) {
       liveDataWrap.classList.remove('alert');
-      renderLiveEventsList();
+      renderLatestLiveEvent();
     }
 
     const nowDate = new Date();
