@@ -1382,7 +1382,7 @@
     renderLatestLiveEvent();
   }
 
-  const GDELT_QUERY = encodeURIComponent('(airstrike OR missile strike OR bombardment OR artillery attack) sourcelang:english');
+  const GDELT_QUERY = encodeURIComponent('("airstrike" OR "missile strike" OR "artillery fire" OR "shelling" OR "drone strike") sourcelang:english');
   const GDELT_ENDPOINT = `https://api.gdeltproject.org/api/v2/doc/doc?query=${GDELT_QUERY}&mode=ArtList&maxrecords=4&format=json&sort=DateDesc`;
 
   async function pollGlobalConflictData(isInitial = false) {
