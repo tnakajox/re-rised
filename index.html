@@ -108,7 +108,24 @@
     align-items: flex-end;
     gap: 6px;
   }
-
+#signal-trigger,
+#caption-trigger,
+#archive-trigger,
+.nav-micro-btn {
+  outline: none;
+}
+#signal-trigger:focus,
+#signal-trigger:focus-visible,
+#caption-trigger:focus,
+#caption-trigger:focus-visible,
+#archive-trigger:focus,
+#archive-trigger:focus-visible,
+.nav-micro-btn:focus,
+.nav-micro-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+ 
   #signal-trigger {
     background: none;
     border: none;
@@ -2042,7 +2059,13 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
           document.body.classList.toggle('show-hud');
         }
       }
-    }
+    } else if (e.key === 'n' || e.key === 'N') {
+  e.preventDefault();
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+  triggerManualNoiseTest();
+}
   });
 
   // 投影モード（exhibitionMode）用のスケール・透明度ヘルパー
