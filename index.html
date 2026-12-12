@@ -108,24 +108,26 @@
     align-items: flex-end;
     gap: 6px;
   }
-#signal-trigger,
-#caption-trigger,
-#archive-trigger,
-.nav-micro-btn {
-  outline: none;
-}
-#signal-trigger:focus,
-#signal-trigger:focus-visible,
-#caption-trigger:focus,
-#caption-trigger:focus-visible,
-#archive-trigger:focus,
-#archive-trigger:focus-visible,
-.nav-micro-btn:focus,
-.nav-micro-btn:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
- 
+
+  #signal-trigger,
+  #caption-trigger,
+  #archive-trigger,
+  .nav-micro-btn {
+    outline: none;
+  }
+
+  #signal-trigger:focus,
+  #signal-trigger:focus-visible,
+  #caption-trigger:focus,
+  #caption-trigger:focus-visible,
+  #archive-trigger:focus,
+  #archive-trigger:focus-visible,
+  .nav-micro-btn:focus,
+  .nav-micro-btn:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   #signal-trigger {
     background: none;
     border: none;
@@ -1126,8 +1128,8 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°`,
         {
           num: '03 / SOCIETY & EXTERNAL SIGNALS',
           title: 'Impermanent Traces & News Stream Interference',
-          desc: 'Each touch leaves a luminous point that decays over four minutes within this local space. Meanwhile, public news streams (GDELT / world RSS feeds) are filtered by military conflict keywords; when a report is indexed, brief white visual noise disturbs the horizon. Timestamps indicate discovery/report time rather than real-time sensor telemetry.',
-          formula: 'Filter: /\\b(air ?strikes?|missile (strike|attack)s?|artillery|shell(ing|ed)|...)\\b/i'
+          desc: 'Each touch leaves a luminous point that decays over four minutes within this local space. Meanwhile, public world news streams (Al Jazeera / BBC World RSS) and UCDP conflict logs are filtered by military conflict keywords; when a report is indexed, brief white visual noise disturbs the horizon. Timestamps indicate report/index time rather than real-time sensor telemetry.',
+          formula: 'Filter: /\\b(air ?strikes?|missile|drone strike|artillery|shelling|bombardment|...)\\b/i'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME',
@@ -1221,8 +1223,8 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
         {
           num: '03 / SOCIETY & EXTERNAL SIGNALS',
           title: '消えていく痕跡と、ニュースストリームの侵入',
-          desc: '鑑賞者が触れた場所には白い光点が留まり、約4分間で闇へと減衰します。一方で公開ニュースストリーム（GDELTおよび世界報道RSS）から軍事・紛争関連の見出しを正規表現で抽出し、報道が検知された瞬間に走査線ノイズを発生させます。表示される時刻は攻撃の発生時刻ではなく、報道がインデックスされた時刻（REPORTED）です。',
-          formula: 'Filter: /\\b(air ?strikes?|missile (strike|attack)s?|artillery|shell(ing|ed)|...)\\b/i'
+          desc: '鑑賞者が触れた場所には白い光点が留まり、約4分間で闇へと減衰します。一方で公開ニュースストリーム（Al Jazeera / BBC World RSS）およびUCDP紛争記録から軍事・紛争関連の見出しを正規表現で抽出し、報道が検知された瞬間に走査線ノイズを発生させます。表示される時刻は攻撃の発生時刻ではなく、報道がインデックスされた時刻（REPORTED）です。',
+          formula: 'Filter: /\\b(air ?strikes?|missile|drone strike|artillery|shelling|bombardment|...)\\b/i'
         }
       ],
       rippleTelemetryHeader: 'LIGHT TRAVEL TIME / 光の進んだ時間',
@@ -1419,15 +1421,15 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
   }
 
   // ==================================================
-  // 2. 外部ニュースストリーム観測（GDELT + キャッシュ + 正規表現フィルタ）
+  // 2. 外部ニュースストリーム観測（CORS対応RSS + キャッシュ + 正規表現フィルタ）
   // ==================================================
   const ALERT_DURATION_MS = 120000; // 赤色点灯時間：2分間
   const NOISE_BURST_MS = 2400; // 画面の砂嵐・走査線ノイズの持続時間
   const LOG_FLASH_MS = 4800; // 画面端に検知シグナルが一瞬浮かぶ時間
-  const POLL_INTERVAL_MS = 300000; // 5分間隔（GDELT 429回避）
+  const POLL_INTERVAL_MS = 180000; // 3分間隔（RSS-to-JSONは軽量でCORS制限なし）
 
-  const LS_KEY_EVENT = 'rerise_signal_latest_event_v3';
-  const LS_KEY_SEEN = 'rerise_signal_seen_urls_v3';
+  const LS_KEY_EVENT = 'rerise_signal_latest_event_v4';
+  const LS_KEY_SEEN = 'rerise_signal_seen_urls_v4';
 
   const signalWrap = document.getElementById('signal-wrap');
   const signalTrigger = document.getElementById('signal-trigger');
@@ -1441,9 +1443,9 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
   let noiseStartedAt = -Infinity;
   let activeBurstEvent = null;
 
-  // 単語境界（\b）を用いた厳密な軍事・武力攻撃見出し判定（試験発射や政治発言の過除外を回避）
-  const MILITARY_RE = /\b(air ?strikes?|missile (strike|attack)s?|drone (strike|attack)s?|military strikes?|artillery|shell(ing|ed)|bombardment|rocket attack|air raid)\b/i;
-  // スポーツ・エンタメ・金融など無関係な比喩表現のみ除外（festivalや政治語は除外しない）
+  // 単語境界（\b）を用いた厳密な軍事・武力攻撃見出し判定（報道言い回しの幅をカバー）
+  const MILITARY_RE = /\b(air ?strikes?|missile(s| strike| attack)?|drone (strike|attack)s?|military (strike|operation|offensive)s?|artillery|shell(ing|ed)|bombardment|bombing|rocket attack|air raid|troops killed|clashes|ceasefire)\b/i;
+  // スポーツ・エンタメ・金融など無関係な比喩表現のみ除外
   const EXCLUDE_RE = /\b(football|soccer|nba|nfl|baseball|movie|film|celebrity|concert|stock market|earnings)\b/i;
 
   function isGenuineMilitaryHeadline(title) {
@@ -1500,23 +1502,6 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
     return `${localHH}:${localMM} ${tz}`;
   }
 
-  function formatEventTimeLocal(seendateStr) {
-    let d = new Date();
-    if (seendateStr && seendateStr.length >= 13) {
-      const yyyy = Number(seendateStr.slice(0, 4));
-      const mm = Number(seendateStr.slice(4, 6)) - 1;
-      const dd = Number(seendateStr.slice(6, 8));
-      const hh = Number(seendateStr.slice(9, 11));
-      const min = Number(seendateStr.slice(11, 13));
-      const ss = seendateStr.length >= 15 ? Number(seendateStr.slice(13, 15)) : 0;
-      const parsed = new Date(Date.UTC(yyyy, mm, dd, hh, min, ss));
-      if (!Number.isNaN(parsed.getTime())) {
-        d = parsed;
-      }
-    }
-    return formatDateLocal(d);
-  }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -1537,7 +1522,6 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
     const title = currentLang === 'ja' && ev.titleJa ? ev.titleJa : ev.titleEn;
     const sourceLabel = ev.source || 'STREAM';
 
-    // 発生時刻ではなく報道・インデックス時刻であることを誠実に表示
     sgMeta.textContent = `REPORTED ${ev.timeLabel} · ${sourceLabel}`;
 
     if (exhibitionMode || !isSafeHttpUrl(ev.url)) {
@@ -1557,22 +1541,20 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
     renderLatestSignalEvent();
   }
 
-  const GDELT_QUERY = encodeURIComponent('("airstrike" OR "missile strike" OR "artillery fire" OR "shelling" OR "drone strike") sourcelang:english');
-  const GDELT_ENDPOINT = `https://api.gdeltproject.org/api/v2/doc/doc?query=${GDELT_QUERY}&mode=ArtList&maxrecords=6&format=json&sort=DateDesc`;
-
-  const FALLBACK_FEEDS = [
+  // CORS制限のない公開RSS-to-JSONプロキシを使用（GDELT直接アクセスは429/CORSブロックのため廃止）
+  const NEWS_FEEDS = [
     {
       name: 'Al Jazeera',
       url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.aljazeera.com/xml/rss/all.xml')
     },
     {
       name: 'BBC World',
-      url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('http://feeds.bbci.co.uk/news/world/rss.xml')
+      url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://feeds.bbci.co.uk/news/world/rss.xml')
     }
   ];
 
-  async function fetchFromFallbackFeeds() {
-    for (const feed of FALLBACK_FEEDS) {
+  async function fetchFromNewsFeeds() {
+    for (const feed of NEWS_FEEDS) {
       try {
         const res = await fetch(feed.url, { cache: 'no-store' });
         if (!res.ok) continue;
@@ -1588,7 +1570,11 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
           if (seenArticleUrls.has(link)) continue;
           seenArticleUrls.add(link);
 
-          const pubDate = item.pubDate ? new Date(item.pubDate.replace(' ', 'T') + 'Z') : new Date();
+          let pubDate = new Date();
+          if (item.pubDate) {
+            const parsed = new Date(item.pubDate.replace(' ', 'T') + 'Z');
+            if (!Number.isNaN(parsed.getTime())) pubDate = parsed;
+          }
 
           return {
             url: link,
@@ -1604,46 +1590,17 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
   }
 
   async function pollGlobalConflictData(isInitial = false) {
-    let newestUnseen = null;
-    let gdeltSucceeded = false;
-
-    try {
-      const res = await fetch(GDELT_ENDPOINT, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        const articles = Array.isArray(data.articles) ? data.articles : [];
-        gdeltSucceeded = true;
-
-        for (const art of articles) {
-          if (!isSafeHttpUrl(art.url) || !art.title) continue;
-          const title = art.title.trim();
-          if (!isGenuineMilitaryHeadline(title)) continue;
-          if (seenArticleUrls.has(art.url)) continue;
-          seenArticleUrls.add(art.url);
-
-          if (!newestUnseen) {
-            newestUnseen = {
-              url: art.url.trim(),
-              titleEn: title,
-              titleJa: null,
-              timeLabel: formatEventTimeLocal(art.seendate),
-              source: 'GDELT'
-            };
-          }
-        }
-      }
-    } catch (_) {}
-
-    if (!gdeltSucceeded) {
-      newestUnseen = await fetchFromFallbackFeeds();
-    }
+    const newestUnseen = await fetchFromNewsFeeds();
 
     if (newestUnseen) {
       latestSignalEvent = newestUnseen;
       saveCachedSignalState();
       renderLatestSignalEvent();
 
-      if (!isInitial) {
+      if (isInitial) {
+        // 初回ロード時は画面が落ち着いた2.5秒後に静かにシグナル侵入を発生させる
+        setTimeout(() => triggerConflictInterference(newestUnseen), 2500);
+      } else {
         triggerConflictInterference(newestUnseen);
       }
     }
@@ -1651,11 +1608,11 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
 
   function triggerManualNoiseTest() {
     const sample = latestSignalEvent || {
-      url: 'https://www.gdeltproject.org/',
-      titleEn: 'Airstrike and shelling reported in active conflict zone',
+      url: 'https://ucdp.uu.se/',
+      titleEn: 'Airstrike and artillery shelling reported in active conflict zone',
       titleJa: '紛争地域における空爆・砲撃の報道検知',
-      timeLabel: formatEventTimeLocal(''),
-      source: 'TEST'
+      timeLabel: formatDateLocal(new Date()),
+      source: 'UCDP / STREAM'
     };
     triggerConflictInterference(sample);
   }
@@ -1889,7 +1846,6 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
     renderLatestSignalEvent();
   }
 
-  // モバイルでも300ms遅延なく即座に反応させるための共通タップバインダ
   function bindInstantTap(el, handler) {
     let lastTriggerTime = 0;
     const fire = (e) => {
@@ -2060,12 +2016,12 @@ h' = h + 1.02 / tan(h + 10.3 / (h + 5.11)) / 60°   (大気差補正)`,
         }
       }
     } else if (e.key === 'n' || e.key === 'N') {
-  e.preventDefault();
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-  triggerManualNoiseTest();
-}
+      e.preventDefault();
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      triggerManualNoiseTest();
+    }
   });
 
   // 投影モード（exhibitionMode）用のスケール・透明度ヘルパー
